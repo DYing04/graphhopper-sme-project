@@ -1,132 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="850" viewBox="0 0 1620 850" font-family="Segoe UI, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="860" viewBox="0 0 1840 860" font-family="Helvetica, Arial, sans-serif">
 <rect width="100%" height="100%" fill="#ffffff"/>
 <defs>
-<marker id="a_call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker>
-<marker id="a_data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d35400"/></marker>
-<marker id="a_configuration" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d3c98"/></marker>
-<marker id="a_test" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e86c1"/></marker>
-<marker id="a_call__jdeps_only_" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#909497"/></marker>
-<marker id="a_call_via_Jackson__reflection_" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+<marker id="solid" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffffff" stroke="#000000" stroke-width="1.2"/></marker>
 </defs>
-<text x="40" y="30" font-size="20" font-weight="700" fill="#1b2631">CR #1087 ripple effect: "take exit 1" -> "take the first exit"</text>
-<text x="40" y="120" font-size="14" font-weight="700" fill="#566573">SIS (change directly)</text>
-<text x="420" y="52" font-size="14" font-weight="700" fill="#566573">Ripple level 1</text>
-<text x="830" y="52" font-size="14" font-weight="700" fill="#566573">Ripple level 2</text>
-<text x="1240" y="52" font-size="14" font-weight="700" fill="#566573">Ripple level 3</text>
-<path d="M370,179.0 C395.0,179.0 395.0,119.0 420,119.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#a_call)" opacity="0.85"/>
-<path d="M370,179.0 C395.0,179.0 395.0,214.0 420,214.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#a_call)" opacity="0.85"/>
-<path d="M370,179.0 C395.0,179.0 395.0,309.0 420,309.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#a_call)" opacity="0.85"/>
-<path d="M370,359.0 C395.0,359.0 395.0,404.0 420,404.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M40,359.0 C5,359.0 5,179.0 40,179.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M40,549.0 C5,549.0 5,359.0 40,359.0" fill="none" stroke="#7d3c98" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#a_configuration)" opacity="0.85"/>
-<path d="M40,179.0 C5,179.0 5,729.0 40,729.0" fill="none" stroke="#2e86c1" stroke-width="1.6" marker-end="url(#a_test)" opacity="0.85"/>
-<path d="M40,359.0 C5,359.0 5,729.0 40,729.0" fill="none" stroke="#2e86c1" stroke-width="1.6" marker-end="url(#a_test)" opacity="0.85"/>
-<path d="M370,179.0 C395.0,179.0 395.0,514.0 420,514.0" fill="none" stroke="#909497" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#a_call__jdeps_only_)" opacity="0.85"/>
-<path d="M370,179.0 C395.0,179.0 395.0,609.0 420,609.0" fill="none" stroke="#909497" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#a_call__jdeps_only_)" opacity="0.85"/>
-<path d="M750,119.0 C790.0,119.0 790.0,89.0 830,89.0" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="2,3" marker-end="url(#a_call_via_Jackson__reflection_)" opacity="0.85"/>
-<path d="M830,89.0 C795,89.0 795,179.0 830,179.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#a_call)" opacity="0.85"/>
-<path d="M750,214.0 C790.0,214.0 790.0,179.0 830,179.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#a_call)" opacity="0.85"/>
-<path d="M750,214.0 C790.0,214.0 790.0,269.0 830,269.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#a_call)" opacity="0.85"/>
-<path d="M750,309.0 C790.0,309.0 790.0,359.0 830,359.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#a_call)" opacity="0.85"/>
-<path d="M750,309.0 C790.0,309.0 790.0,449.0 830,449.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M750,404.0 C790.0,404.0 790.0,539.0 830,539.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M750,404.0 C790.0,404.0 790.0,629.0 830,629.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M750,404.0 C790.0,404.0 790.0,449.0 830,449.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M1160,179.0 C1200.0,179.0 1200.0,149.0 1240,149.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M1160,179.0 C1200.0,179.0 1200.0,259.0 1240,259.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M1160,359.0 C1200.0,359.0 1200.0,369.0 1240,369.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M1160,449.0 C1200.0,449.0 1200.0,369.0 1240,369.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M1160,179.0 C1200.0,179.0 1200.0,479.0 1240,479.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<path d="M1160,269.0 C1200.0,269.0 1200.0,479.0 1240,479.0" fill="none" stroke="#d35400" stroke-width="1.6" marker-end="url(#a_data)" opacity="0.85"/>
-<rect x="40" y="150" width="330" height="58" rx="8" fill="#fde2e2" stroke="#c0392b" stroke-width="2"/>
-<text x="52" y="174" font-size="15" font-weight="700" fill="#1b2631">RoundaboutInstruction</text>
-<text x="52" y="194" font-size="12.5" fill="#424949">getTurnDescription()  [web-api]</text>
-<rect x="40" y="330" width="330" height="58" rx="8" fill="#fde2e2" stroke="#c0392b" stroke-width="2"/>
-<text x="52" y="354" font-size="15" font-weight="700" fill="#1b2631">Translation files (51 x .txt)</text>
-<text x="52" y="374" font-size="12.5" fill="#424949">roundabout_exit*, new ordinal keys  [core]</text>
-<rect x="40" y="520" width="330" height="58" rx="8" fill="#f4ecf7" stroke="#7d3c98" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="52" y="544" font-size="15" font-weight="700" fill="#1b2631">Translation spreadsheet +</text>
-<text x="52" y="564" font-size="12.5" fill="#424949">core/files/update-translations.sh  (DIS)</text>
-<rect x="40" y="700" width="330" height="58" rx="8" fill="#eaf2f8" stroke="#2e86c1" stroke-width="2"/>
-<text x="52" y="724" font-size="15" font-weight="700" fill="#1b2631">8 test classes + 2 JSON fixtures</text>
-<text x="52" y="744" font-size="12.5" fill="#424949">assert &quot;take exit N&quot;  (modify)</text>
-<rect x="420" y="90" width="330" height="58" rx="8" fill="#fdebd0" stroke="#d35400" stroke-width="2"/>
-<text x="432" y="114" font-size="15" font-weight="700" fill="#1b2631">InstructionListSerializer</text>
-<text x="432" y="134" font-size="12.5" fill="#424949">builds JSON &quot;text&quot;  [web-api]</text>
-<rect x="420" y="185" width="330" height="58" rx="8" fill="#fdebd0" stroke="#d35400" stroke-width="2"/>
-<text x="432" y="209" font-size="15" font-weight="700" fill="#1b2631">GpxConversions</text>
-<text x="432" y="229" font-size="12.5" fill="#424949">createGPX(): &lt;desc&gt;, &lt;name&gt;  [web-bundle]</text>
-<rect x="420" y="280" width="330" height="58" rx="8" fill="#fdebd0" stroke="#d35400" stroke-width="2"/>
-<text x="432" y="304" font-size="15" font-weight="700" fill="#1b2631">NavigateResponseConverter</text>
-<text x="432" y="324" font-size="12.5" fill="#424949">voice / banner / maneuver  [navigation]</text>
-<rect x="420" y="375" width="330" height="58" rx="8" fill="#fdebd0" stroke="#d35400" stroke-width="2"/>
-<text x="432" y="399" font-size="15" font-weight="700" fill="#1b2631">TranslationMap</text>
-<text x="432" y="419" font-size="12.5" fill="#424949">doImport(), postImportHook()  [core]</text>
-<rect x="420" y="485" width="330" height="58" rx="8" fill="#f2f3f4" stroke="#909497" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="432" y="509" font-size="15" font-weight="700" fill="#1b2631">InstructionsFromEdges</text>
-<text x="432" y="529" font-size="12.5" fill="#424949">only counts exits  [core]  (likely FP)</text>
-<rect x="420" y="580" width="330" height="58" rx="8" fill="#f2f3f4" stroke="#909497" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="432" y="604" font-size="15" font-weight="700" fill="#1b2631">ResponsePathDeserializerHelper</text>
-<text x="432" y="624" font-size="12.5" fill="#424949">client keeps server text  (likely FP)</text>
-<rect x="830" y="60" width="330" height="58" rx="8" fill="#fcf3cf" stroke="#b7950b" stroke-width="2"/>
-<text x="842" y="84" font-size="15" font-weight="700" fill="#1b2631">ResponsePathSerializer</text>
-<text x="842" y="104" font-size="12.5" fill="#424949">jsonObject() via Jackson module  [web-api]</text>
-<rect x="830" y="150" width="330" height="58" rx="8" fill="#fcf3cf" stroke="#b7950b" stroke-width="2"/>
-<text x="842" y="174" font-size="15" font-weight="700" fill="#1b2631">RouteResource  /route</text>
-<text x="842" y="194" font-size="12.5" fill="#424949">JSON and type=gpx  [web-bundle]</text>
-<rect x="830" y="240" width="330" height="58" rx="8" fill="#fcf3cf" stroke="#b7950b" stroke-width="2"/>
-<text x="842" y="264" font-size="15" font-weight="700" fill="#1b2631">MapMatchingResource /match</text>
-<text x="842" y="284" font-size="12.5" fill="#424949">+ MatchCommand CLI  [web-bundle, web]</text>
-<rect x="830" y="330" width="330" height="58" rx="8" fill="#fcf3cf" stroke="#b7950b" stroke-width="2"/>
-<text x="842" y="354" font-size="15" font-weight="700" fill="#1b2631">NavigateResource  /navigate</text>
-<text x="842" y="374" font-size="12.5" fill="#424949">[navigation]</text>
-<rect x="830" y="420" width="330" height="58" rx="8" fill="#fcf3cf" stroke="#b7950b" stroke-width="2"/>
-<text x="842" y="444" font-size="15" font-weight="700" fill="#1b2631">VoiceInstructionConfig</text>
-<text x="842" y="464" font-size="12.5" fill="#424949">+ DistanceConfig: &quot;In 200 m ...&quot;  [navigation]</text>
-<rect x="830" y="510" width="330" height="58" rx="8" fill="#f2f3f4" stroke="#909497" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="842" y="534" font-size="15" font-weight="700" fill="#1b2631">I18NResource  /i18n</text>
-<text x="842" y="554" font-size="12.5" fill="#424949">serves all keys  (retest, maybe FP)</text>
-<rect x="830" y="600" width="330" height="58" rx="8" fill="#fcf3cf" stroke="#b7950b" stroke-width="2"/>
-<text x="842" y="624" font-size="15" font-weight="700" fill="#1b2631">Router / GraphHopper</text>
-<text x="842" y="644" font-size="12.5" fill="#424949">pass Translation to paths  [core]</text>
-<rect x="1240" y="120" width="330" height="58" rx="8" fill="#e8f6f3" stroke="#16a085" stroke-width="2"/>
-<text x="1252" y="144" font-size="15" font-weight="700" fill="#1b2631">GraphHopper Maps web UI</text>
-<text x="1252" y="164" font-size="12.5" fill="#424949">shows &quot;text&quot; (JS bundle)</text>
-<rect x="1240" y="230" width="330" height="58" rx="8" fill="#e8f6f3" stroke="#16a085" stroke-width="2"/>
-<text x="1252" y="254" font-size="15" font-weight="700" fill="#1b2631">client-hc GraphHopperWeb</text>
-<text x="1252" y="274" font-size="12.5" fill="#424949">Java client of /route</text>
-<rect x="1240" y="340" width="330" height="58" rx="8" fill="#e8f6f3" stroke="#16a085" stroke-width="2"/>
-<text x="1252" y="364" font-size="15" font-weight="700" fill="#1b2631">Navigation apps</text>
-<text x="1252" y="384" font-size="12.5" fill="#424949">speak voiceInstructions</text>
-<rect x="1240" y="450" width="330" height="58" rx="8" fill="#e8f6f3" stroke="#16a085" stroke-width="2"/>
-<text x="1252" y="474" font-size="15" font-weight="700" fill="#1b2631">GPS devices / apps</text>
-<text x="1252" y="494" font-size="12.5" fill="#424949">read exported GPX</text>
-<text x="420" y="690" font-size="14" font-weight="700" fill="#566573">Legend</text>
-<rect x="420" y="704" width="26" height="18" rx="4" fill="#fde2e2" stroke="#c0392b" stroke-width="2"/>
-<text x="454" y="718" font-size="13" fill="#1b2631">SIS: modify</text>
-<rect x="700" y="704" width="26" height="18" rx="4" fill="#fdebd0" stroke="#d35400" stroke-width="2"/>
-<text x="734" y="718" font-size="13" fill="#1b2631">level 1</text>
-<rect x="980" y="704" width="26" height="18" rx="4" fill="#fcf3cf" stroke="#b7950b" stroke-width="2"/>
-<text x="1014" y="718" font-size="13" fill="#1b2631">level 2</text>
-<rect x="1260" y="704" width="26" height="18" rx="4" fill="#e8f6f3" stroke="#16a085" stroke-width="2"/>
-<text x="1294" y="718" font-size="13" fill="#1b2631">level 3 (outside the server)</text>
-<rect x="420" y="734" width="26" height="18" rx="4" fill="#f2f3f4" stroke="#909497" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="454" y="748" font-size="13" fill="#1b2631">likely false positive (FPIS)</text>
-<rect x="700" y="734" width="26" height="18" rx="4" fill="#f4ecf7" stroke="#7d3c98" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="734" y="748" font-size="13" fill="#1b2631">discovered impact (DIS)</text>
-<rect x="980" y="734" width="26" height="18" rx="4" fill="#eaf2f8" stroke="#2e86c1" stroke-width="2"/>
-<text x="1014" y="748" font-size="13" fill="#1b2631">tests to update</text>
-<line x1="420" y1="780" x2="454" y2="780" stroke="#2c3e50" stroke-width="2.2"/>
-<text x="462" y="785" font-size="13" fill="#1b2631">call</text>
-<line x1="595" y1="780" x2="629" y2="780" stroke="#d35400" stroke-width="2.2"/>
-<text x="637" y="785" font-size="13" fill="#1b2631">data</text>
-<line x1="770" y1="780" x2="804" y2="780" stroke="#7d3c98" stroke-width="2.2" stroke-dasharray="5,4"/>
-<text x="812" y="785" font-size="13" fill="#1b2631">configuration</text>
-<line x1="945" y1="780" x2="979" y2="780" stroke="#2e86c1" stroke-width="2.2"/>
-<text x="987" y="785" font-size="13" fill="#1b2631">test</text>
-<line x1="420" y1="802" x2="454" y2="802" stroke="#909497" stroke-width="2.2" stroke-dasharray="5,4"/>
-<text x="462" y="807" font-size="13" fill="#1b2631">call (jdeps only)</text>
-<line x1="750" y1="802" x2="784" y2="802" stroke="#c0392b" stroke-width="2.2" stroke-dasharray="2,3"/>
-<text x="792" y="807" font-size="13" fill="#1b2631">call via Jackson (reflection)</text>
-<text x="420" y="830" font-size="12" fill="#566573">Arrows point in the direction the change ripples: from the changed item to the item that depends on it.</text>
+<text x="40" y="30" font-size="19" font-weight="700" fill="#000000">CR #1087 ripple effect: "take exit 1" -&gt; "take the first exit"</text>
+<text x="40" y="120" font-size="14" font-weight="700" text-decoration="underline" fill="#000000">SIS (change directly)</text>
+<text x="500" y="48" font-size="14" font-weight="700" text-decoration="underline" fill="#000000">Ripple level 1</text>
+<text x="980" y="48" font-size="14" font-weight="700" text-decoration="underline" fill="#000000">Ripple level 2</text>
+<text x="1460" y="48" font-size="14" font-weight="700" text-decoration="underline" fill="#000000">Ripple level 3</text>
+<polyline points="370,178.0 388,178.0 388,118.0 500,118.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="370,178.0 388,178.0 388,213.0 500,213.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="370,178.0 388,178.0 388,308.0 500,308.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="370,178.0 388,178.0 388,513.0 500,513.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="370,178.0 388,178.0 388,608.0 500,608.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="370,358.0 399,358.0 399,403.0 500,403.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="40,358.0 15,358.0 15,178.0 40,178.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="40,548.0 6,548.0 6,358.0 40,358.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="12,4,2,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="40,178.0 24,178.0 24,728.0 40,728.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="1,0" stroke-linejoin="miter" marker-end="url(#open)"/>
+<polyline points="40,358.0 15,358.0 15,728.0 40,728.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="1,0" stroke-linejoin="miter" marker-end="url(#open)"/>
+<polyline points="830,118.0 848,118.0 848,88.0 980,88.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="2,3" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="980,88.0 964,88.0 964,178.0 980,178.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="830,213.0 859,213.0 859,178.0 980,178.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="830,213.0 859,213.0 859,268.0 980,268.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="830,308.0 870,308.0 870,358.0 980,358.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="830,308.0 870,308.0 870,448.0 980,448.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="830,403.0 881,403.0 881,538.0 980,538.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="830,403.0 881,403.0 881,628.0 980,628.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="830,403.0 881,403.0 881,448.0 980,448.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="1310,178.0 1339,178.0 1339,148.0 1460,148.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="1310,178.0 1339,178.0 1339,258.0 1460,258.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="1310,358.0 1350,358.0 1350,368.0 1460,368.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="1310,448.0 1361,448.0 1361,368.0 1460,368.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="1310,178.0 1339,178.0 1339,478.0 1460,478.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<polyline points="1310,268.0 1372,268.0 1372,478.0 1460,478.0" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="7,4" stroke-linejoin="miter" marker-end="url(#solid)"/>
+<rect x="40" y="150" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="2.2"/>
+<line x1="40" y1="174" x2="370" y2="174" stroke="#000000" stroke-width="0.8"/>
+<text x="205.0" y="167" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">RoundaboutInstruction</text>
+<text x="50" y="194" font-size="12" fill="#000000">getTurnDescription()  [web-api]</text>
+<rect x="40" y="330" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="2.2"/>
+<line x1="40" y1="354" x2="370" y2="354" stroke="#000000" stroke-width="0.8"/>
+<text x="205.0" y="347" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">Translation files (51 x .txt)</text>
+<text x="50" y="374" font-size="12" fill="#000000">roundabout_exit*, new ordinal keys  [core]</text>
+<rect x="40" y="520" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="2,3"/>
+<line x1="40" y1="544" x2="370" y2="544" stroke="#000000" stroke-width="0.8" stroke-dasharray="2,3"/>
+<text x="205.0" y="537" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">Translation spreadsheet +</text>
+<text x="50" y="564" font-size="12" fill="#000000">core/files/update-translations.sh  (DIS)</text>
+<rect x="40" y="700" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="2.2"/>
+<line x1="40" y1="724" x2="370" y2="724" stroke="#000000" stroke-width="0.8"/>
+<text x="205.0" y="717" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">8 test classes + 2 JSON fixtures</text>
+<text x="50" y="744" font-size="12" fill="#000000">assert &quot;take exit N&quot;  (modify)</text>
+<rect x="500" y="90" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="500" y1="114" x2="830" y2="114" stroke="#000000" stroke-width="0.8"/>
+<text x="665.0" y="107" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">InstructionListSerializer</text>
+<text x="510" y="134" font-size="12" fill="#000000">builds JSON &quot;text&quot;  [web-api]</text>
+<rect x="500" y="185" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="500" y1="209" x2="830" y2="209" stroke="#000000" stroke-width="0.8"/>
+<text x="665.0" y="202" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">GpxConversions</text>
+<text x="510" y="229" font-size="12" fill="#000000">createGPX(): &lt;desc&gt;, &lt;name&gt;  [web-bundle]</text>
+<rect x="500" y="280" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="500" y1="304" x2="830" y2="304" stroke="#000000" stroke-width="0.8"/>
+<text x="665.0" y="297" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">NavigateResponseConverter</text>
+<text x="510" y="324" font-size="12" fill="#000000">voice / banner / maneuver  [navigation]</text>
+<rect x="500" y="375" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="500" y1="399" x2="830" y2="399" stroke="#000000" stroke-width="0.8"/>
+<text x="665.0" y="392" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">TranslationMap</text>
+<text x="510" y="419" font-size="12" fill="#000000">doImport(), postImportHook()  [core]</text>
+<rect x="500" y="485" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="500" y1="509" x2="830" y2="509" stroke="#000000" stroke-width="0.8" stroke-dasharray="6,4"/>
+<text x="665.0" y="502" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">InstructionsFromEdges</text>
+<text x="510" y="529" font-size="12" fill="#000000">only counts exits  [core]  (likely FP)</text>
+<rect x="500" y="580" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="500" y1="604" x2="830" y2="604" stroke="#000000" stroke-width="0.8" stroke-dasharray="6,4"/>
+<text x="665.0" y="597" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">ResponsePathDeserializerHelper</text>
+<text x="510" y="624" font-size="12" fill="#000000">client keeps server text  (likely FP)</text>
+<rect x="980" y="60" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="980" y1="84" x2="1310" y2="84" stroke="#000000" stroke-width="0.8"/>
+<text x="1145.0" y="77" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">ResponsePathSerializer</text>
+<text x="990" y="104" font-size="12" fill="#000000">jsonObject() via Jackson module  [web-api]</text>
+<rect x="980" y="150" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="980" y1="174" x2="1310" y2="174" stroke="#000000" stroke-width="0.8"/>
+<text x="1145.0" y="167" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">RouteResource  /route</text>
+<text x="990" y="194" font-size="12" fill="#000000">JSON and type=gpx  [web-bundle]</text>
+<rect x="980" y="240" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="980" y1="264" x2="1310" y2="264" stroke="#000000" stroke-width="0.8"/>
+<text x="1145.0" y="257" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">MapMatchingResource  /match</text>
+<text x="990" y="284" font-size="12" fill="#000000">+ MatchCommand CLI  [web-bundle, web]</text>
+<rect x="980" y="330" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="980" y1="354" x2="1310" y2="354" stroke="#000000" stroke-width="0.8"/>
+<text x="1145.0" y="347" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">NavigateResource  /navigate</text>
+<text x="990" y="374" font-size="12" fill="#000000">[navigation]</text>
+<rect x="980" y="420" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="980" y1="444" x2="1310" y2="444" stroke="#000000" stroke-width="0.8"/>
+<text x="1145.0" y="437" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">VoiceInstructionConfig</text>
+<text x="990" y="464" font-size="12" fill="#000000">+ DistanceConfig: &quot;In 200 m ...&quot;  [navigation]</text>
+<rect x="980" y="510" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="980" y1="534" x2="1310" y2="534" stroke="#000000" stroke-width="0.8" stroke-dasharray="6,4"/>
+<text x="1145.0" y="527" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">I18NResource  /i18n</text>
+<text x="990" y="554" font-size="12" fill="#000000">serves all keys  (retest, maybe FP)</text>
+<rect x="980" y="600" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="980" y1="624" x2="1310" y2="624" stroke="#000000" stroke-width="0.8"/>
+<text x="1145.0" y="617" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">Router / GraphHopper</text>
+<text x="990" y="644" font-size="12" fill="#000000">pass Translation to paths  [core]</text>
+<rect x="1460" y="120" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="1460" y1="144" x2="1790" y2="144" stroke="#000000" stroke-width="0.8"/>
+<text x="1625.0" y="137" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">GraphHopper Maps web UI</text>
+<text x="1470" y="164" font-size="12" fill="#000000">shows &quot;text&quot;  (JS bundle)</text>
+<rect x="1460" y="230" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="1460" y1="254" x2="1790" y2="254" stroke="#000000" stroke-width="0.8"/>
+<text x="1625.0" y="247" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">client-hc GraphHopperWeb</text>
+<text x="1470" y="274" font-size="12" fill="#000000">Java client of /route</text>
+<rect x="1460" y="340" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="1460" y1="364" x2="1790" y2="364" stroke="#000000" stroke-width="0.8"/>
+<text x="1625.0" y="357" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">Navigation apps</text>
+<text x="1470" y="384" font-size="12" fill="#000000">speak voiceInstructions</text>
+<rect x="1460" y="450" width="330" height="56" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<line x1="1460" y1="474" x2="1790" y2="474" stroke="#000000" stroke-width="0.8"/>
+<text x="1625.0" y="467" font-size="13.5" font-weight="700" text-anchor="middle" fill="#000000">GPS devices / apps</text>
+<text x="1470" y="494" font-size="12" fill="#000000">read exported GPX</text>
+<text x="500" y="700" font-size="14" font-weight="700" text-decoration="underline" fill="#000000">Legend</text>
+<rect x="500" y="714" width="30" height="18" fill="#ffffff" stroke="#000000" stroke-width="2.2"/>
+<text x="540" y="728" font-size="13" fill="#000000">SIS: modify (thick border)</text>
+<rect x="800" y="714" width="30" height="18" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<text x="840" y="728" font-size="13" fill="#000000">ripple item: retest</text>
+<rect x="1100" y="714" width="30" height="18" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="1140" y="728" font-size="13" fill="#000000">likely false positive (FPIS)</text>
+<rect x="1400" y="714" width="30" height="18" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1440" y="728" font-size="13" fill="#000000">discovered impact (DIS)</text>
+<line x1="500" y1="762" x2="544" y2="762" stroke="#000000" stroke-width="1.2" marker-end="url(#solid)"/>
+<text x="554" y="767" font-size="13" fill="#000000">call</text>
+<line x1="745" y1="762" x2="789" y2="762" stroke="#000000" stroke-width="1.2" stroke-dasharray="7,4" marker-end="url(#solid)"/>
+<text x="799" y="767" font-size="13" fill="#000000">data</text>
+<line x1="990" y1="762" x2="1034" y2="762" stroke="#000000" stroke-width="1.2" stroke-dasharray="12,4,2,4" marker-end="url(#solid)"/>
+<text x="1044" y="767" font-size="13" fill="#000000">configuration</text>
+<line x1="1235" y1="762" x2="1279" y2="762" stroke="#000000" stroke-width="1.2" stroke-dasharray="2,3" marker-end="url(#solid)"/>
+<text x="1289" y="767" font-size="13" fill="#000000">call via Jackson (reflection)</text>
+<line x1="1480" y1="762" x2="1524" y2="762" stroke="#000000" stroke-width="1.2" stroke-dasharray="1,0" marker-end="url(#open)"/>
+<text x="1534" y="767" font-size="13" fill="#000000">test (modify)</text>
+<text x="500" y="800" font-size="12" fill="#000000">Arrows point in the direction the change ripples: from the changed item to the item that depends on it.</text>
 </svg>
