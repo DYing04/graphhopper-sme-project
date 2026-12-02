@@ -113,7 +113,7 @@ I checked every AI suggestion against the code or the tool output above. Items t
 | 6 | `ResponsePathDeserializerHelper` (Java client side): `web-api/.../jackson/ResponsePathDeserializerHelper.java:97` | call | 1 | jdeps | Retest only (likely FP) |
 | 7 | `RoundaboutInstructionTest` (6 assertions), `PathTest` (15), `GraphHopperTest` (1, line 1307), `InstructionsFromEdgesTest` (1) | call | 1 | git grep "take exit", co-change | **Modify** |
 | 8 | `InstructionListRepresentationTest` (mock translation) + fixtures `web-api/src/test/resources/fixtures/roundabout1.json`, `roundabout2.json` | data | 1 | git grep "take exit" | **Modify** |
-| 9 | `ResponsePathSerializer.jsonObject()`: `web-api/.../jackson/ResponsePathSerializer.java:112`, which reaches #1 through the Jackson module registered in `GraphHopperModule.java:38` | call (run-time, Jackson) | 2 | git grep + code reading **(AI)** | Retest |
+| 9 | `ResponsePathSerializer.jsonObject()`: `web-api/.../jackson/ResponsePathSerializer.java:112`, which reaches row 1 through the Jackson module registered in `GraphHopperModule.java:38` | call (run-time, Jackson) | 2 | git grep + code reading **(AI)** | Retest |
 | 10 | `RouteResource` (`/route`, JSON and `type=gpx`): `web-bundle/.../resources/RouteResource.java:249` | call | 2 | jdeps | Retest |
 | 11 | `MapMatchingResource` (`/match`, line 175) and `MatchCommand` CLI (`web/.../application/cli/MatchCommand.java:144`) | call | 2 | jdeps | Retest |
 | 12 | `NavigateResource` (`/navigate`): `navigation/.../navigation/NavigateResource.java:154, 225` | call | 2 | jdeps, co-change (#3180) | Retest |
@@ -123,8 +123,8 @@ I checked every AI suggestion against the code or the tool output above. Items t
 | 16 | `NavigateResponseConverterTest` (9 assertions such as "In 200 meters at roundabout, take exit 2 onto CS-340"), `RouteResourceTest` (3), `RouteResourceClientHCTest` (1) | data | 2 | git grep, co-change (#3180) | **Modify** |
 | 17 | GraphHopper Maps web UI (`web-bundle/.../maps/bundle.*.js`, built from a separate repository) | data | 3 | running the UI, git grep on the bundle | Retest (manual) |
 | 18 | `client-hc` `GraphHopperWeb` (Java client of `/route`) | data | 3 | git grep `ResponsePathDeserializer` | Retest |
-| 19 | Navigation apps that speak `voiceInstructions` | data | 3 | code reading of #3 **(AI)** | Retest (external) |
-| 20 | GPS devices and apps that read the exported GPX `<desc>` | data | 3 | code reading of #2 | Retest (external) |
+| 19 | Navigation apps that speak `voiceInstructions` | data | 3 | code reading of row 3 **(AI)** | Retest (external) |
+| 20 | GPS devices and apps that read the exported GPX `<desc>` | data | 3 | code reading of row 2 | Retest (external) |
 | 21 | `CHANGELOG.md` | co-change | 1 | git log (4×) | **Modify** |
 | 22 | `docs/web/api-doc.md` (describes `exit_number`, line 123) | co-change | 1 | git log (5×), git grep | Retest (check wording) |
 
