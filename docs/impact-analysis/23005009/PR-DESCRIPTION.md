@@ -2,7 +2,7 @@
 
 **Student:** Dennis Heng Shu Yi (23005009) · **Branch:** `assignment_DennisHengShuYi` · **Repository:** group fork of GraphHopper (`master` at `ccac72955`)
 
-All screenshots and the graph are in [`docs/impact-analysis/23005009/`](docs/impact-analysis/23005009/). Paths below are relative to the repository root; `.../` stands for `src/main/java/com/graphhopper/`.
+All screenshots and the graph are in [`docs/impact-analysis/23005009/`](https://github.com/DYing04/graphhopper-sme-project/tree/assignment_DennisHengShuYi/docs/impact-analysis/23005009). Paths below are relative to the repository root; `.../` stands for `src/main/java/com/graphhopper/`.
 
 ---
 
