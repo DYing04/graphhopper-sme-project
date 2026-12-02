@@ -1,8 +1,8 @@
 # CR: Roundabout instructions should say "take the first exit" instead of "take exit 1" (#1087)
 
-**Student:** Dennis Heng Shu Yi (23005009) · **Branch:** `assignment_DennisHengShuYi` · **Repository:** group fork of GraphHopper (`master` at `ccac72955`)
+**Student:** Dennis Heng Shu Yi (23005009) · **Branch:** `assignment_DennisHengShuYi` · **Repository:** group fork of GraphHopper, analysed at commit `ccac72955`. All line numbers refer to that commit. The fork's `master` has moved on since then, but the newer commits do not change the roundabout wording.
 
-All screenshots and the graph are in [`docs/impact-analysis/23005009/`](https://github.com/DYing04/graphhopper-sme-project/tree/assignment_DennisHengShuYi/docs/impact-analysis/23005009). Paths below are relative to the repository root; `.../` stands for `src/main/java/com/graphhopper/`.
+All screenshots and the graph are in [`docs/impact-analysis/23005009/`](https://github.com/DYing04/graphhopper-sme-project/tree/assignment_DennisHengShuYi/docs/impact-analysis/23005009), together with the scripts that made the screenshots ([`scripts/`](https://github.com/DYing04/graphhopper-sme-project/tree/assignment_DennisHengShuYi/docs/impact-analysis/23005009/scripts)) and the raw tool output ([`raw/`](https://github.com/DYing04/graphhopper-sme-project/tree/assignment_DennisHengShuYi/docs/impact-analysis/23005009/raw)). Paths below are relative to the repository root; `.../` stands for `src/main/java/com/graphhopper/`.
 
 ---
 
@@ -29,10 +29,10 @@ In **IEEE 1219** the phases are: problem/modification identification, classifica
 | Set | Definition (own words) | For CR #1087 |
 |---|---|---|
 | **SIS**: Starting Impact Set | The components I expect to change directly, found at the start before tracing dependencies. | `RoundaboutInstruction.getTurnDescription()` and the roundabout keys in the translation files (`en_US.txt` plus 50 other `.txt` files). |
-| **CIS**: Candidate Impact Set | The SIS plus everything that may be affected through dependencies (ripple effect). It is an estimate. | The 22 rows of the B3 table: serializers, GPX export, navigation voice/banner text, `TranslationMap`, the HTTP resources, the web UI, clients and tests. |
-| **AIS**: Actual Impact Set | The components that really get changed when the CR is implemented. It is only known after the change. | Expected: `RoundaboutInstruction`, the translation spreadsheet and generated `.txt` files, 8 test classes, 2 JSON fixtures and `CHANGELOG.md`. |
-| **FPIS**: False Positive Impact Set | Items in the CIS that turn out not to be affected (CIS − AIS). | `InstructionsFromEdges`, `ResponsePathDeserializerHelper`, `I18NResource`, and the `roundabout_exits` text-search hits. |
-| **DIS**: Discovered Impact Set | Items that are affected but were missing from the CIS (AIS − CIS). They are found later. | The translation spreadsheet and `core/files/update-translations.sh`, the placeholder check in `TranslationMap.postImportHook()`, and the GraphHopper Maps JavaScript UI (separate repository). |
+| **CIS**: Candidate Impact Set | The SIS plus everything that may be affected through dependencies (ripple effect). It is an estimate. | S1–S2 plus the 22 rows of the B3 table: serializers, GPX export, navigation voice/banner text, `TranslationMap`, the HTTP resources, the web UI, clients and tests. |
+| **AIS**: Actual Impact Set | The components that really get changed when the CR is implemented. It is only known after the change. | Expected: `RoundaboutInstruction`, the translation spreadsheet and generated `.txt` files, 8 test classes, 2 JSON fixtures and `CHANGELOG.md`; possibly also `TranslationMap` and `TranslationMapTest` (B4). |
+| **FPIS**: False Positive Impact Set | Items in the CIS that turn out not to be affected (CIS − AIS). | `InstructionsFromEdges`, `ResponsePathDeserializerHelper` and `I18NResource` (B3 rows 5, 6 and 15). |
+| **DIS**: Discovered Impact Set | Items that are affected but were missing from the CIS (AIS − CIS). They are found later. | The translation spreadsheet with `core/files/update-translations.sh`, and the test `TranslationMapTest.testToRoundaboutString()`, which reads the roundabout key by name. |
 
 ## A4. Traceability versus dependency analysis
 
@@ -47,12 +47,14 @@ In **IEEE 1219** the phases are: problem/modification identification, classifica
 
 | # | Component (file path) | What changes | How I found it |
 |---|---|---|---|
-| S1 | `RoundaboutInstruction.getTurnDescription(Translation)` (lines 107–140) in `web-api/.../util/RoundaboutInstruction.java` | Use an ordinal key ("first", "second", …) for exit numbers 1–10 and keep the numeric text as a fallback. Lines 122–132 call `tr.tr("roundabout_exit", getExitNumber())` and `tr.tr("roundabout_exit_onto", getExitNumber(), …)`. | **Traced from the user interface:** the `/route` JSON field `text` contains "take exit 4" (screenshot above). **Keyword search:** "take exit" leads to the key `roundabout_exit` in `en_US.txt`, and `git grep roundabout_exit` leads to this method (B2, tool 2). |
+| S1 | `RoundaboutInstruction.getTurnDescription(Translation)` (lines 107–142) in `web-api/.../util/RoundaboutInstruction.java` | Use an ordinal key ("first", "second", …) for exit numbers 1–10 and keep the numeric text as a fallback. Lines 122–132 call `tr.tr("roundabout_exit", getExitNumber())` and `tr.tr("roundabout_exit_onto", getExitNumber(), …)`. | **Traced from the user interface:** the `/route` JSON field `text` contains "take exit 4" (screenshot above). **Keyword search:** "take exit" leads to the key `roundabout_exit` in `en_US.txt`, and `git grep roundabout_exit` leads to this method (B2, tool 2). |
 | S2 | Translation files `core/src/main/resources/com/graphhopper/util/*.txt` (51 files, e.g. `en_US.txt`, `de_DE.txt`) | Add new keys for the ordinal sentence (e.g. `roundabout_exit_ordinal`, `roundabout_exit_ordinal_onto`) and ordinal words, so every language can use its own grammar. | **Keyword search** of the wording, then `git grep -l '^roundabout_exit='`, which found 51 files. **Reading the issue:** it says "we need to add a lot of translations". |
 
 ## B2. Dependency analysis with tools
 
 I used three tools (two static, one version history) and an AI assistant as an extra aid.
+
+**How the screenshots were made:** each screenshot (01–06) is a PowerShell window in which a short script ran the real tool and printed a condensed view of its output. The yellow `PS ...>` line shows the equivalent command (`<8 modules>` stands for the eight module folders listed under it). Long paths are shortened to `.../`. Grey lines are my notes, and cyan lines highlight a note or a key result. The scripts are in [`scripts/`](https://github.com/DYing04/graphhopper-sme-project/tree/assignment_DennisHengShuYi/docs/impact-analysis/23005009/scripts). The full `jdeps` output and the per-commit co-change data are in [`raw/`](https://github.com/DYing04/graphhopper-sme-project/tree/assignment_DennisHengShuYi/docs/impact-analysis/23005009/raw), so every number can be checked.
 
 ### Tool 1: `jdeps` (static analysis, class-level dependency graph)
 
@@ -73,7 +75,7 @@ I used three tools (two static, one version history) and an AI assistant as an e
 
 **What it shows:**
 - Every production caller of `getTurnDescription(`, including the `InstructionListSerializer` that `jdeps` missed (line 41), `GpxConversions` (lines 78 and 159) and four call sites in `NavigateResponseConverter` (lines 518, 572, 627, 687).
-- The roundabout keys are read only in `RoundaboutInstruction` (lines 122–137). The other hits (`NavigateResource:92`, `Parameters:106`) are the unrelated request parameter `roundabout_exits`.
+- In the production code, the roundabout keys are read only in `RoundaboutInstruction` (lines 122–137). The other hits (`NavigateResource:92`, `Parameters:106`) are the unrelated request parameter `roundabout_exits`.
 - **51 translation files** define `roundabout_exit`. Grammar differs by language: German puts the number in the middle ("Ausfahrt %1$s nehmen"), French and Spanish already use an ordinal suffix ("la %1$se sortie", "la %1$sª salida").
 - Every `.txt` file starts with `# do not edit manually, instead use spreadsheet from translations.md and script ./core/files/update-translations.sh`.
 - `TranslationMap` loads the files by building file names from its `LOCALES` list (lines 35, 73–75).
@@ -95,6 +97,7 @@ I used three tools (two static, one version history) and an AI assistant as an e
 I used Claude Code (an AI coding assistant) as an extra aid. **Prompts used:**
 1. *"try to check the github issue and [the group's Google Doc] to see which is good to do, i more prefer for the github issue ones"*: the assistant listed candidate issues and I chose #1087.
 2. *"help me do its"*: the assistant ran `jdeps`, `git grep` and `git log` on my laptop (screenshots above), read the code and drafted the CIS, the graph and the false-positive and DIS candidates.
+3. *"check this"* (with the assignment brief attached): the assistant checked this report against the brief and the code. It found that two of my first DIS items were already in the CIS. It also suggested widening the key search to the test folders, which found `TranslationMapTest` (B4).
 
 I checked every AI suggestion against the code or the tool output above. Items that came from the AI's code reading and not directly from a tool are marked **(AI)** in the CIS table.
 
@@ -105,7 +108,7 @@ I checked every AI suggestion against the code or the tool output above. Items t
 | 1 | `InstructionListSerializer.serialize()`: `web-api/.../jackson/InstructionListSerializer.java:41` | call | 1 | git grep (missed by jdeps) | Retest |
 | 2 | `GpxConversions.createWayPointBlock()` and `createRteptBlock()`: `web-bundle/.../gpx/GpxConversions.java:78, 159` | call | 1 | jdeps, git grep | Retest |
 | 3 | `NavigateResponseConverter` (voice, banner and maneuver text): `navigation/.../navigation/NavigateResponseConverter.java:518, 572, 627, 687` | call | 1 | jdeps, git grep, co-change (#3180) | Retest |
-| 4 | `TranslationMap.doImport()` and `postImportHook()`: `core/.../util/TranslationMap.java:73–75, 134–168` | data | 1 | git grep | Retest |
+| 4 | `TranslationMap.doImport()` and `postImportHook()`: `core/.../util/TranslationMap.java:73–75, 134–170` | data | 1 | git grep | Retest |
 | 5 | `InstructionsFromEdges`: `core/.../routing/InstructionsFromEdges.java:228–309` | call | 1 | jdeps, co-change 6× | Retest only (likely FP) |
 | 6 | `ResponsePathDeserializerHelper` (Java client side): `web-api/.../jackson/ResponsePathDeserializerHelper.java:97` | call | 1 | jdeps | Retest only (likely FP) |
 | 7 | `RoundaboutInstructionTest` (6 assertions), `PathTest` (15), `GraphHopperTest` (1, line 1307), `InstructionsFromEdgesTest` (1) | call | 1 | git grep "take exit", co-change | **Modify** |
@@ -125,7 +128,11 @@ I checked every AI suggestion against the code or the tool output above. Items t
 | 21 | `CHANGELOG.md` | co-change | 1 | git log (4×) | **Modify** |
 | 22 | `docs/web/api-doc.md` (describes `exit_number`, line 123) | co-change | 1 | git log (5×), git grep | Retest (check wording) |
 
-**Ripple-effect graph** (arrows go from the changed item to the item that depends on it):
+**Ripple-effect graph** (drawn in draw.io). Arrows go from the changed item to the item that depends on it.
+
+- **Boxes:** thick border = SIS; thin border = ripple item to retest, except the test box, whose 8 test classes and 2 fixtures (B3 rows 7, 8 and 16) must be modified; dashed border = likely false positive (FPIS); dotted border = discovered item (DIS, B4) that is not in the table.
+- **Lines:** solid = call; dashed = data; dash-dot = configuration; dotted = call through the Jackson module (reflection); hollow arrowhead = test that must be modified.
+- Not drawn, for space: B3 rows 21–22 (`CHANGELOG.md`, `api-doc.md`) and the DIS item `TranslationMapTest` (B4).
 
 ![Ripple effect graph](https://github.com/DYing04/graphhopper-sme-project/blob/assignment_DennisHengShuYi/docs/impact-analysis/23005009/07-ripple-effect-graph.png?raw=true)
 
@@ -143,26 +150,27 @@ I checked every AI suggestion against the code or the tool output above. Items t
 
 - **`InstructionsFromEdges` (row 5).** `jdeps` lists it because it creates `RoundaboutInstruction` objects. Reading the code shows it only counts exits: `increaseExitNumber()` at lines 236 and 270, and `setExitNumber()` at line 305. It never calls `getTurnDescription()`. The exit *number* does not change, only the words, so this class needs no change.
 - **`ResponsePathDeserializerHelper` (row 6).** The Java client builds a `RoundaboutInstruction` from the server's JSON and then calls `instr.setUseRawName()` (line 137). `getTurnDescription()` then returns the server's text unchanged (`RoundaboutInstruction.java:108`, `if (rawName) return getName();`). The client simply shows whatever the server sends.
-- **Keyword-search noise:** `git grep roundabout_exit` also matched `NavigateResource.java:92` and `Parameters.java:106`. These are the `roundabout_exits` request parameter, a different feature that splits a roundabout into two instructions.
+- **Tool noise, kept out of the CIS:** `git grep roundabout_exit` also matched `NavigateResource.java:92` and `Parameters.java:106`. These are the `roundabout_exits` request parameter, a different feature that splits a roundabout into two instructions, so they were never CIS rows.
 
 ### Possibly missing items (DIS)
 
 - **The translation spreadsheet and `core/files/update-translations.sh`.** Every `.txt` file says "do not edit manually". The 51 files are generated from a Google spreadsheet linked in `docs/core/translations.md`. If a developer edits the `.txt` files directly, the next translation import overwrites the change. This is a configuration and process dependency that no code tool can see.
-- **The placeholder check in `TranslationMap.postImportHook()`** (lines 134–168). The keys are plain strings, so the call graph does not connect them. On start-up this method copies the English value into every language that lacks a key (line 142). It also throws `IllegalStateException` if a translation has a different number of `%` placeholders than English (line 168). Two consequences:
-  - A badly translated new key stops the server from starting.
-  - A language without the new key would show an **English** sentence where it now shows its own language.
-  
-  So the AIS may also include `TranslationMap` or extra fallback logic in `RoundaboutInstruction`.
-- **The GraphHopper Maps JavaScript UI.** It is built in a separate repository (`graphhopper-maps`) and only copied into `web-bundle` as a minified bundle, so neither `jdeps` nor a normal `git grep` on the Java code covers it. It displays the `text` field, so the new wording must be checked in the browser.
+- **`TranslationMapTest.testToRoundaboutString()`** (`core/src/test/java/com/graphhopper/util/TranslationMapTest.java:76–78`). It calls `ptMap.tr("roundabout_exit_onto", "1", "somestreet")`, so it depends on the roundabout key *by name*, in Portuguese. None of my B2 searches found it: the key search covered only `*/src/main/*.java`, the "take exit" search matches only English text, and `jdeps` cannot see string keys. It was found only by widening the key search to the test folders (`git grep -n roundabout_exit -- '*/src/test/*'`), which the AI assistant suggested (prompt 3 in B2). The test keeps passing if the old key stays, but it must change if the CR renames the key or changes its placeholders.
+
+**Correcting the estimate for `TranslationMap` (B3 row 4).** The CIS marks it "Retest", but reading `postImportHook()` (lines 134–170) shows more risk. The keys are plain strings, so the call graph does not connect them. On start-up this method copies the English value into every language that lacks a key (line 142). It also throws `IllegalStateException` if a translation has a different number of `%` placeholders than English (line 168). Two consequences:
+- A badly translated new key stops the server from starting.
+- A language without the new key would show an **English** sentence where it now shows its own language.
+
+So `TranslationMap`, or extra fallback logic in `RoundaboutInstruction`, may move from "retest" to "modify".
 
 ## B5. Effort, risk and tool reflection
 
 **Size of the change:**
-- **To modify (about 13 files):**
-  - Production: 1 class (`RoundaboutInstruction`), plus the translation spreadsheet with its regenerated `en_US.txt` and up to 50 other `.txt` files.
-  - Tests: 8 test classes and 2 JSON fixtures (≈ 37 assertions with "take exit").
+- **To modify: 13 components, about 63 files:**
+  - Production: 1 class (`RoundaboutInstruction`), plus the translation spreadsheet with its regenerated `en_US.txt` and up to 50 other `.txt` files (one component, 51 files).
+  - Tests: 8 test classes and 2 JSON fixtures (37 lines in these test classes contain "take exit").
   - Docs: `CHANGELOG.md`.
-  - Possibly `TranslationMap` (see DIS).
+  - Possibly also `TranslationMap` and `TranslationMapTest` (see B4).
 - **To retest (17 components):** 13 inside the server (rows 1–6 and 9–15; rows 5, 6 and 15 are likely false positives, so a quick check is enough) and 4 outside it (rows 17–20: web UI, Java client, navigation apps, GPX readers).
 
 **Risk: medium.**
@@ -179,6 +187,6 @@ I checked every AI suggestion against the code or the tool output above. Items t
 | Tool | Strength | Limitation |
 |---|---|---|
 | `jdeps` | Fast and complete: reads the compiled bytecode of all modules and lists every class-to-class dependency without needing an IDE. | Class level only. It misses calls made through a parent type (`InstructionListSerializer`), run-time links such as the Jackson module, and non-Java files (the translation `.txt` files). It also over-reports (`InstructionsFromEdges`). |
-| `git grep` | Finds data dependencies that compilers cannot see: translation keys, the exact test strings and JSON fixtures, and text inside the JavaScript bundle. | Pure text matching: produces false positives (`roundabout_exits`) and cannot follow keys that are built at run time. |
+| `git grep` | Finds data dependencies that compilers cannot see: translation keys, the exact test strings and JSON fixtures, and text inside the JavaScript bundle. | Pure text matching: produces false positives (`roundabout_exits`), cannot follow keys that are built at run time, and only finds what the chosen paths cover (my first key search skipped the tests and missed `TranslationMapTest`). |
 | `git log` co-change | Shows what really changed together in the past (commit #3180 touched navigation and web tests), which points to tests and docs that a call graph does not show. | History is noisy: 7 of 26 commits were mass reformatting and had to be skipped, files moved between modules (`Instruction.java` in `core` and `web-api`), and new kinds of dependency do not appear in old commits. |
 | AI assistant | Reads and connects code across modules quickly, and proposes false-positive and DIS candidates to check. | Can be confidently wrong; every item had to be verified against the code, and it cannot replace the tools. |
