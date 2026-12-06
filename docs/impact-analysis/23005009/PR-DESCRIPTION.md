@@ -132,7 +132,7 @@ I checked every AI suggestion against the code or the tool output above. Items t
 
 **Ripple-effect graph** (drawn in draw.io). Arrows go from the changed item to the item that depends on it.
 
-- **Boxes:** thick border = SIS; thin border = ripple item to retest, except the test box, whose 8 test classes and 2 fixtures (B3 rows 7, 8 and 16) must be modified; dashed border = likely false positive (FPIS); dotted border = discovered item (DIS, B4) that is not in the table.
+- **Boxes:** thick border = component to modify (the SIS, plus `TranslationMap`, which B4 moves to "modify"); thin border = ripple item to retest, except the test box, whose 8 test classes and 2 fixtures (B3 rows 7, 8 and 16) must be modified; dashed border = likely false positive (FPIS); dotted border = discovered item (DIS, B4) that is not in the table.
 - **Lines:** solid = call; dashed = data; dash-dot = configuration; dotted = call through the Jackson module (reflection); hollow arrowhead = test that must be modified.
 - Not drawn, for space: B3 rows 21–22 (`CHANGELOG.md`, `api-doc.md`) and the DIS item `TranslationMapTest` (B4).
 
