@@ -17,6 +17,8 @@ Current behaviour, measured on the Berlin map at the Großer Stern roundabout:
 
 **Classification: perfective** (ISO/IEC 14764). The current text is correct, so this is not a fault fix (corrective). Nothing in the environment changed, so it is not adaptive. It does not reduce future problems, so it is not preventive. It improves an existing feature for users: directions sound more natural, especially when spoken by a navigation app. That is a perfective change.
 
+**Size:** moderate. It changes two classes in two modules: `RoundaboutInstruction` (web-api) and `TranslationMap` (core), plus the translation data in core. It forces test changes in four modules (core, web-api, navigation and web). The routing logic, the exit counting and the API fields stay the same, so no redesign is needed.
+
 ## A2. Position impact analysis in the maintenance process
 
 In **IEEE 1219** the phases are: problem/modification identification, classification and prioritisation → **analysis** → design → implementation → system test → acceptance test → delivery. Impact analysis happens in the **analysis** phase. In ISO/IEC 14764 it is part of the *problem and modification analysis* activity.
@@ -30,7 +32,7 @@ In **IEEE 1219** the phases are: problem/modification identification, classifica
 |---|---|---|
 | **SIS**: Starting Impact Set | The components I expect to change directly, found at the start before tracing dependencies. | `RoundaboutInstruction.getTurnDescription()` and the roundabout keys in the translation files (`en_US.txt` plus 50 other `.txt` files). |
 | **CIS**: Candidate Impact Set | The SIS plus everything that may be affected through dependencies (ripple effect). It is an estimate. | S1–S2 plus the 22 rows of the B3 table: serializers, GPX export, navigation voice/banner text, `TranslationMap`, the HTTP resources, the web UI, clients and tests. |
-| **AIS**: Actual Impact Set | The components that really get changed when the CR is implemented. It is only known after the change. | Expected: `RoundaboutInstruction`, the translation spreadsheet and generated `.txt` files, 8 test classes, 2 JSON fixtures and `CHANGELOG.md`; possibly also `TranslationMap` and `TranslationMapTest` (B4). |
+| **AIS**: Actual Impact Set | The components that really get changed when the CR is implemented. It is only known after the change. | Expected: `RoundaboutInstruction` (ordinal wording with a numeric fallback), `TranslationMap.postImportHook()` (must not fill the new ordinal keys with English, see B4), the translation spreadsheet and generated `.txt` files, 9 test classes (including `TranslationMapTest`), 2 JSON fixtures and `CHANGELOG.md`. |
 | **FPIS**: False Positive Impact Set | Items in the CIS that turn out not to be affected (CIS − AIS). | `InstructionsFromEdges`, `ResponsePathDeserializerHelper` and `I18NResource` (B3 rows 5, 6 and 15). |
 | **DIS**: Discovered Impact Set | Items that are affected but were missing from the CIS (AIS − CIS). They are found later. | The translation spreadsheet with `core/files/update-translations.sh`, and the test `TranslationMapTest.testToRoundaboutString()`, which reads the roundabout key by name. |
 
@@ -108,7 +110,7 @@ I checked every AI suggestion against the code or the tool output above. Items t
 | 1 | `InstructionListSerializer.serialize()`: `web-api/.../jackson/InstructionListSerializer.java:41` | call | 1 | git grep (missed by jdeps) | Retest |
 | 2 | `GpxConversions.createWayPointBlock()` and `createRteptBlock()`: `web-bundle/.../gpx/GpxConversions.java:78, 159` | call | 1 | jdeps, git grep | Retest |
 | 3 | `NavigateResponseConverter` (voice, banner and maneuver text): `navigation/.../navigation/NavigateResponseConverter.java:518, 572, 627, 687` | call | 1 | jdeps, git grep, co-change (#3180) | Retest |
-| 4 | `TranslationMap.doImport()` and `postImportHook()`: `core/.../util/TranslationMap.java:73–75, 134–170` | data | 1 | git grep | Retest |
+| 4 | `TranslationMap.doImport()` and `postImportHook()`: `core/.../util/TranslationMap.java:73–75, 134–170` | data | 1 | git grep, then code reading (B4) | **Modify** (`postImportHook()`, see B4) |
 | 5 | `InstructionsFromEdges`: `core/.../routing/InstructionsFromEdges.java:228–309` | call | 1 | jdeps, co-change 6× | Retest only (likely FP) |
 | 6 | `ResponsePathDeserializerHelper` (Java client side): `web-api/.../jackson/ResponsePathDeserializerHelper.java:97` | call | 1 | jdeps | Retest only (likely FP) |
 | 7 | `RoundaboutInstructionTest` (6 assertions), `PathTest` (15), `GraphHopperTest` (1, line 1307), `InstructionsFromEdgesTest` (1) | call | 1 | git grep "take exit", co-change | **Modify** |
@@ -161,23 +163,26 @@ I checked every AI suggestion against the code or the tool output above. Items t
 - A badly translated new key stops the server from starting.
 - A language without the new key would show an **English** sentence where it now shows its own language.
 
-So `TranslationMap`, or extra fallback logic in `RoundaboutInstruction`, may move from "retest" to "modify".
+So `TranslationMap` moves from "retest" to **modify**, and it is part of the planned change:
+- `postImportHook()` must **not** copy the new ordinal keys (e.g. `roundabout_exit_ordinal`, `roundabout_exit_ordinal_onto`) from English into other languages.
+- `RoundaboutInstruction.getTurnDescription()` then checks whether the language has the ordinal key. `TranslationHashMap.tr()` returns the key itself when a value is missing (`TranslationMap.java:202–203`). If the key is missing, it falls back to the existing numeric keys.
+- **Result:** a language with ordinals gets "take the first exit". A language without them keeps today's "take exit 1" in its own language, instead of an English sentence.
+- `TranslationMapTest` gets a test for this rule, and every language's new keys must keep the same `%` placeholders as English so the start-up check (line 168) still passes.
 
 ## B5. Effort, risk and tool reflection
 
 **Size of the change:**
-- **To modify: 13 components, about 63 files:**
-  - Production: 1 class (`RoundaboutInstruction`), plus the translation spreadsheet with its regenerated `en_US.txt` and up to 50 other `.txt` files (one component, 51 files).
-  - Tests: 8 test classes and 2 JSON fixtures (37 lines in these test classes contain "take exit").
+- **To modify: 15 components, about 65 files:**
+  - Production: 2 classes in 2 modules (`RoundaboutInstruction` in web-api, `TranslationMap` in core), plus the translation spreadsheet with its regenerated `en_US.txt` and up to 50 other `.txt` files (one component, 51 files).
+  - Tests: 9 test classes (the 8 in B3 rows 7, 8 and 16, plus `TranslationMapTest`) and 2 JSON fixtures (37 lines in the first 8 test classes contain "take exit").
   - Docs: `CHANGELOG.md`.
-  - Possibly also `TranslationMap` and `TranslationMapTest` (see B4).
-- **To retest (17 components):** 13 inside the server (rows 1–6 and 9–15; rows 5, 6 and 15 are likely false positives, so a quick check is enough) and 4 outside it (rows 17–20: web UI, Java client, navigation apps, GPX readers).
+- **To retest (16 components):** 12 inside the server (rows 1–3, 5, 6 and 9–15; rows 5, 6 and 15 are likely false positives, so a quick check is enough) and 4 outside it (rows 17–20: web UI, Java client, navigation apps, GPX readers).
 
 **Risk: medium.**
-- *Low side:* the code change is small and local (one method), the exit-number logic is untouched, and the API fields do not change.
+- *Low side:* the code change is small and local (one method in each of two classes), the exit-number logic is untouched, and the API fields do not change.
 - *Higher side:*
   - The visible text changes in 51 languages, and each language forms ordinals differently ("erste", "1re", "第一个"), so native translators are needed.
-  - Untranslated languages fall back to English sentences.
+  - If the `TranslationMap` change is missed, untranslated languages suddenly show English sentences.
   - The start-up placeholder check can stop the server.
   - The same text is spoken by navigation apps, so a mistake reaches drivers directly.
   - About 37 test assertions compare exact strings and must be updated together.
