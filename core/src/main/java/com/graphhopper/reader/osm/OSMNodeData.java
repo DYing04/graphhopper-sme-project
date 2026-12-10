@@ -18,7 +18,7 @@
 
 package com.graphhopper.reader.osm;
 
-import com.carrotsearch.hppc.LongScatterSet;
+import com.carrotsearch.hppc.LongHashSet;
 import com.carrotsearch.hppc.LongSet;
 import com.graphhopper.coll.GHLongLongBTree;
 import com.graphhopper.coll.LongLongMap;
@@ -87,7 +87,7 @@ class OSMNodeData {
         towerNodes = nodeAccess;
 
         nodeTagIndicesByOsmNodeIds = new GHLongLongBTree(200, 4, -1);
-        nodesToBeSplit = new LongScatterSet();
+        nodesToBeSplit = new LongHashSet() { @Override protected int nextIterationSeed() { return 0; } };
         nodeKVStorage = new KVStorage(directory, false).create(100);
     }
 

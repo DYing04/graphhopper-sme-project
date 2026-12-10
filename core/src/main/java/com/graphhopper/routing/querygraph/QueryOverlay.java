@@ -87,11 +87,11 @@ class QueryOverlay {
     }
 
     static WeightsAndTimes calcAdjustedVirtualWeightsAndTimes(List<VirtualEdgeIteratorState> virtualEdges, BaseGraph baseGraph, Weighting weighting) {
-        IntDoubleScatterMap weights = new IntDoubleScatterMap(virtualEdges.size());
-        IntLongScatterMap times = new IntLongScatterMap(virtualEdges.size());
+        IntDoubleHashMap weights = new IntDoubleHashMap(virtualEdges.size()) { @Override protected int nextIterationSeed() { return 0; } };
+        IntLongHashMap times = new IntLongHashMap(virtualEdges.size()) { @Override protected int nextIterationSeed() { return 0; } };
 
-        IntObjectMap<List<VirtualEdgeIteratorState>> virtualEdgesByOriginalKey = new IntObjectScatterMap<>();
-        IntSet edgesSet = new IntScatterSet();
+        IntObjectMap<List<VirtualEdgeIteratorState>> virtualEdgesByOriginalKey = new IntObjectHashMap<>() { @Override protected int nextIterationSeed() { return 0; } };
+        IntSet edgesSet = new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } };
         for (VirtualEdgeIteratorState v : virtualEdges) {
             List<VirtualEdgeIteratorState> edges = virtualEdgesByOriginalKey.get(v.getOriginalEdgeKey());
             if (edges == null) {

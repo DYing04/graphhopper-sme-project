@@ -17,11 +17,10 @@
  */
 
 package com.graphhopper.routing.ch;
-
-import com.carrotsearch.hppc.HashOrderMixing;
 import com.carrotsearch.hppc.IntObjectHashMap;
 import com.carrotsearch.hppc.IntObjectMap;
-import com.carrotsearch.hppc.IntObjectScatterMap;
+import com.graphhopper.coll.GHIntObjectHashMap;
+import com.carrotsearch.hppc.IntObjectHashMap;
 
 import java.util.PriorityQueue;
 
@@ -47,7 +46,7 @@ public class BridgePathFinder {
         outExplorer = graph.createOutEdgeExplorer();
         origOutExplorer = graph.createOutOrigEdgeExplorer();
         queue = new PriorityQueue<>();
-        map = new IntObjectScatterMap<>();
+        map = new IntObjectHashMap<>() { @Override protected int nextIterationSeed() { return 0; } };
     }
 
     /**
@@ -59,7 +58,7 @@ public class BridgePathFinder {
     public IntObjectMap<BridePathEntry> find(int startInEdgeKey, int startNode, int centerNode) {
         queue.clear();
         map.clear();
-        IntObjectMap<BridePathEntry> result = new IntObjectHashMap<>(16, 0.5, HashOrderMixing.constant(123));
+        IntObjectMap<BridePathEntry> result = new GHIntObjectHashMap<>(16, 0.5);
         PrepareCHEntry startEntry = new PrepareCHEntry(NO_EDGE, startInEdgeKey, startInEdgeKey, startNode, 0, 0);
         map.put(startInEdgeKey, startEntry);
         queue.add(startEntry);

@@ -442,10 +442,10 @@ public class EdgeBasedTarjanSCC {
     }
 
     private static class TarjanHashIntIntMap implements TarjanIntIntMap {
-        private final IntIntScatterMap map;
+        private final IntIntHashMap map;
 
         TarjanHashIntIntMap(int keys) {
-            this.map = new IntIntScatterMap(keys);
+            this.map = new IntIntHashMap(keys) { @Override protected int nextIterationSeed() { return 0; } };
         }
 
         @Override

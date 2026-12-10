@@ -64,8 +64,8 @@ public class RestrictionSetter {
             throw new IllegalArgumentException("There must be as many encBits as restrictions. Got: " + encBits.size() + " and " + restrictions.size());
         List<InternalRestriction> internalRestrictions = restrictions.stream().map(this::convertToInternal).toList();
         disableRedundantRestrictions(internalRestrictions, encBits);
-        LongIntMap artificialEdgeKeysByIncViaPairs = new LongIntScatterMap();
-        IntObjectMap<IntSet> artificialEdgesByEdge = new IntObjectScatterMap<>();
+        LongIntMap artificialEdgeKeysByIncViaPairs = new LongIntHashMap() { @Override protected int nextIterationSeed() { return 0; } };
+        IntObjectMap<IntSet> artificialEdgesByEdge = new IntObjectHashMap<>() { @Override protected int nextIterationSeed() { return 0; } };
         for (int i = 0; i < internalRestrictions.size(); i++) {
             if (encBits.get(i).cardinality() < 1) continue;
             InternalRestriction restriction = internalRestrictions.get(i);
@@ -90,7 +90,7 @@ public class RestrictionSetter {
                         });
                         artificialEdges.add(artificialEdge);
                     } else {
-                        IntSet artificialEdges = new IntScatterSet();
+                        IntSet artificialEdges = new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } };
                         artificialEdges.add(artificialEdge);
                         artificialEdgesByEdge.put(viaEdge, artificialEdges);
                     }
@@ -125,9 +125,9 @@ public class RestrictionSetter {
             if (encBits.get(i).cardinality() < 1) continue;
             InternalRestriction restriction = internalRestrictions.get(i);
             if (restriction.getEdgeKeys().size() < 3) {
-                IntSet fromEdges = artificialEdgesByEdge.getOrDefault(restriction.getFromEdge(), new IntScatterSet());
+                IntSet fromEdges = artificialEdgesByEdge.getOrDefault(restriction.getFromEdge(), new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } });
                 fromEdges.add(restriction.getFromEdge());
-                IntSet toEdges = artificialEdgesByEdge.getOrDefault(restriction.getToEdge(), new IntScatterSet());
+                IntSet toEdges = artificialEdgesByEdge.getOrDefault(restriction.getToEdge(), new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } });
                 toEdges.add(restriction.getToEdge());
                 for (int j = 0; j < turnRestrictionEncs.size(); j++) {
                     BooleanEncodedValue turnRestrictionEnc = turnRestrictionEncs.get(j);
@@ -169,7 +169,7 @@ public class RestrictionSetter {
                     encBits.get(i).clear(encIdx);
             }
             // build an index of restrictions to quickly find all restrictions containing a given edge key
-            IntObjectScatterMap<List<InternalRestriction>> restrictionsByEdgeKeys = new IntObjectScatterMap<>();
+            IntObjectHashMap<List<InternalRestriction>> restrictionsByEdgeKeys = new IntObjectHashMap<>() { @Override protected int nextIterationSeed() { return 0; } };
             for (int i = 0; i < restrictions.size(); i++) {
                 if (!encBits.get(i).get(encIdx))
                     continue;
@@ -244,7 +244,7 @@ public class RestrictionSetter {
             return new InternalRestriction(IntArrayList.from(restriction.viaNode), IntArrayList.from(fromKey, toKey));
         } else {
             Pair<IntArrayList, IntArrayList> p = findNodesAndEdgeKeys(baseGraph, edges);
-            p.first.remove(p.first.size() - 1);
+            p.first.removeAt(p.first.size() - 1);
             return new InternalRestriction(p.first, p.second);
         }
     }

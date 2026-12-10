@@ -17,11 +17,8 @@
  */
 package com.graphhopper.coll;
 
-import com.carrotsearch.hppc.HashOrderMixingStrategy;
 import com.carrotsearch.hppc.IntContainer;
 import com.carrotsearch.hppc.IntHashSet;
-
-import static com.graphhopper.coll.GHIntObjectHashMap.DETERMINISTIC;
 
 /**
  * Prefer GHTBitSet or GHBitSetImpl over this class.
@@ -31,20 +28,17 @@ import static com.graphhopper.coll.GHIntObjectHashMap.DETERMINISTIC;
 public class GHIntHashSet extends IntHashSet {
 
     public GHIntHashSet() {
-        super(10, 0.75, DETERMINISTIC);
+        super(10, 0.75);
     }
 
     public GHIntHashSet(int capacity) {
-        super(capacity, 0.75, DETERMINISTIC);
+        super(capacity, 0.75);
     }
 
     public GHIntHashSet(int capacity, double loadFactor) {
-        super(capacity, loadFactor, DETERMINISTIC);
+        super(capacity, loadFactor);
     }
 
-    public GHIntHashSet(int capacity, double loadFactor, HashOrderMixingStrategy hashOrderMixer) {
-        super(capacity, loadFactor, hashOrderMixer);
-    }
 
     public GHIntHashSet(IntContainer container) {
         this(container.size());
@@ -55,5 +49,10 @@ public class GHIntHashSet extends IntHashSet {
         final GHIntHashSet set = new GHIntHashSet(elements.length);
         set.addAll(elements);
         return set;
+    }
+
+    @Override
+    protected int nextIterationSeed() {
+        return 0;
     }
 }

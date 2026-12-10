@@ -19,7 +19,6 @@
 package com.graphhopper.routing.ch;
 
 import com.carrotsearch.hppc.*;
-import com.carrotsearch.hppc.sorting.IndirectComparator;
 import com.carrotsearch.hppc.sorting.IndirectSort;
 import com.graphhopper.routing.util.AllEdgesIterator;
 import com.graphhopper.routing.weighting.Weighting;
@@ -80,7 +79,7 @@ public class CHPreparationGraph {
         shortcutsByPrepareEdges = new IntArrayList();
         degrees = new int[nodes];
         origGraphBuilder = edgeBased ? new OrigGraph.Builder() : null;
-        neighborSet = new IntScatterSet();
+        neighborSet = new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } };
         nextShortcutId = edges;
     }
 
@@ -839,7 +838,7 @@ public class CHPreparationGraph {
             }
 
             OrigGraph build() {
-                int[] sortOrder = IndirectSort.mergesort(0, fromNodes.elementsCount, new IndirectComparator.AscendingIntComparator(fromNodes.buffer));
+                int[] sortOrder = IndirectSort.mergesort(0, fromNodes.elementsCount, (a, b) -> Integer.compare(fromNodes.buffer[a], fromNodes.buffer[b]));
                 sortAndTrim(fromNodes, sortOrder);
                 sortAndTrim(toNodesAndFwdFlags, sortOrder);
                 sortAndTrim(keysAndBwdFlags, sortOrder);

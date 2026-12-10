@@ -17,34 +17,33 @@
  */
 package com.graphhopper.coll;
 
-import com.carrotsearch.hppc.HashOrderMixingStrategy;
 import com.carrotsearch.hppc.ObjectIntAssociativeContainer;
 import com.carrotsearch.hppc.ObjectIntHashMap;
-
-import static com.graphhopper.coll.GHIntObjectHashMap.DETERMINISTIC;
 
 /**
  * @author Peter Karich
  */
 public class GHObjectIntHashMap<T> extends ObjectIntHashMap<T> {
     public GHObjectIntHashMap() {
-        super(10, 0.75, DETERMINISTIC);
+        super(10, 0.75);
     }
 
     public GHObjectIntHashMap(int capacity) {
-        super(capacity, 0.75, DETERMINISTIC);
+        super(capacity, 0.75);
     }
 
     public GHObjectIntHashMap(int capacity, double loadFactor) {
-        super(capacity, loadFactor, DETERMINISTIC);
+        super(capacity, loadFactor);
     }
 
-    public GHObjectIntHashMap(int capacity, double loadFactor, HashOrderMixingStrategy hashOrderMixer) {
-        super(capacity, loadFactor, hashOrderMixer);
-    }
 
     public GHObjectIntHashMap(ObjectIntAssociativeContainer container) {
         this(container.size());
         putAll(container);
+    }
+
+    @Override
+    protected int nextIterationSeed() {
+        return 0;
     }
 }

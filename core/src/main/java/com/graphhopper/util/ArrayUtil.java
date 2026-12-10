@@ -23,7 +23,7 @@ import com.carrotsearch.hppc.IntArrayList;
 import com.carrotsearch.hppc.IntIndexedContainer;
 import com.carrotsearch.hppc.LongArrayList;
 import com.carrotsearch.hppc.cursors.IntCursor;
-import com.carrotsearch.hppc.sorting.IndirectComparator;
+import java.util.function.IntBinaryOperator;
 import com.carrotsearch.hppc.sorting.IndirectSort;
 
 import java.util.Arrays;
@@ -200,7 +200,7 @@ public class ArrayUtil {
     public static int[] calcSortOrder(final int[] arr1, final int[] arr2, int length) {
         if (arr1.length < length || arr2.length < length)
             throw new IllegalArgumentException("Arrays must not be shorter than given length");
-        IndirectComparator comp = (indexA, indexB) -> {
+        IntBinaryOperator comp = (indexA, indexB) -> {
             final int arr1cmp = Integer.compare(arr1[indexA], arr1[indexB]);
             return arr1cmp != 0 ? arr1cmp : Integer.compare(arr2[indexA], arr2[indexB]);
         };

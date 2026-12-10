@@ -17,8 +17,6 @@
  */
 package com.graphhopper.coll;
 
-import com.carrotsearch.hppc.HashOrderMixing;
-import com.carrotsearch.hppc.HashOrderMixingStrategy;
 
 /**
  * We often do not mix maps but really need to avoid randomness or that threads can influence each
@@ -27,21 +25,22 @@ import com.carrotsearch.hppc.HashOrderMixingStrategy;
  * @author Peter Karich
  */
 public class GHIntObjectHashMap<T> extends com.carrotsearch.hppc.IntObjectHashMap<T> {
-    static final HashOrderMixingStrategy DETERMINISTIC = HashOrderMixing.constant(123321123321123312L);
 
     public GHIntObjectHashMap() {
-        super(10, 0.75, DETERMINISTIC);
+        super(10, 0.75);
     }
 
     public GHIntObjectHashMap(int capacity) {
-        super(capacity, 0.75, DETERMINISTIC);
+        super(capacity, 0.75);
     }
 
     public GHIntObjectHashMap(int capacity, double loadFactor) {
-        super(capacity, loadFactor, DETERMINISTIC);
+        super(capacity, loadFactor);
     }
 
-    public GHIntObjectHashMap(int capacity, double loadFactor, HashOrderMixingStrategy hashOrderMixer) {
-        super(capacity, loadFactor, hashOrderMixer);
+
+    @Override
+    protected int nextIterationSeed() {
+        return 0;
     }
 }
