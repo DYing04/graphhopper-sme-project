@@ -17,13 +17,13 @@
  */
 
 package com.graphhopper.routing.ch;
-import com.carrotsearch.hppc.IntObjectHashMap;
+
 import com.carrotsearch.hppc.IntObjectMap;
 import com.graphhopper.coll.GHIntObjectHashMap;
-import com.carrotsearch.hppc.IntObjectHashMap;
 
 import java.util.PriorityQueue;
 
+import static com.carrotsearch.hppc.Containers.DEFAULT_EXPECTED_ELEMENTS;
 import static com.graphhopper.util.EdgeIterator.NO_EDGE;
 
 /**
@@ -46,7 +46,7 @@ public class BridgePathFinder {
         outExplorer = graph.createOutEdgeExplorer();
         origOutExplorer = graph.createOutOrigEdgeExplorer();
         queue = new PriorityQueue<>();
-        map = new IntObjectHashMap<>() { @Override protected int nextIterationSeed() { return 0; } };
+        map = new GHIntObjectHashMap<>(DEFAULT_EXPECTED_ELEMENTS);
     }
 
     /**

@@ -18,8 +18,8 @@
 
 package com.graphhopper.reader.osm;
 
-import com.carrotsearch.hppc.LongHashSet;
 import com.carrotsearch.hppc.LongSet;
+import com.graphhopper.coll.GHLongHashSet;
 import com.graphhopper.coll.GHLongLongBTree;
 import com.graphhopper.coll.LongLongMap;
 import com.graphhopper.reader.ReaderNode;
@@ -34,6 +34,8 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.function.LongUnaryOperator;
 import java.util.stream.Collectors;
+
+import static com.carrotsearch.hppc.Containers.DEFAULT_EXPECTED_ELEMENTS;
 
 /**
  * This class stores OSM node data while reading an OSM file in {@link WaySegmentParser}. It is not trivial to do this
@@ -87,7 +89,7 @@ class OSMNodeData {
         towerNodes = nodeAccess;
 
         nodeTagIndicesByOsmNodeIds = new GHLongLongBTree(200, 4, -1);
-        nodesToBeSplit = new LongHashSet() { @Override protected int nextIterationSeed() { return 0; } };
+        nodesToBeSplit = new GHLongHashSet(DEFAULT_EXPECTED_ELEMENTS);
         nodeKVStorage = new KVStorage(directory, false).create(100);
     }
 

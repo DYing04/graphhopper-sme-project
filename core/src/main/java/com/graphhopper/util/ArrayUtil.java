@@ -23,11 +23,11 @@ import com.carrotsearch.hppc.IntArrayList;
 import com.carrotsearch.hppc.IntIndexedContainer;
 import com.carrotsearch.hppc.LongArrayList;
 import com.carrotsearch.hppc.cursors.IntCursor;
-import java.util.function.IntBinaryOperator;
 import com.carrotsearch.hppc.sorting.IndirectSort;
 
 import java.util.Arrays;
 import java.util.Random;
+import java.util.function.IntBinaryOperator;
 
 public class ArrayUtil {
 

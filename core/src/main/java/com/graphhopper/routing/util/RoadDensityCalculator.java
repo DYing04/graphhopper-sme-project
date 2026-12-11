@@ -19,8 +19,8 @@
 package com.graphhopper.routing.util;
 
 import com.carrotsearch.hppc.IntArrayDeque;
-import com.carrotsearch.hppc.IntHashSet;
 import com.carrotsearch.hppc.IntSet;
+import com.graphhopper.coll.GHIntHashSet;
 import com.graphhopper.storage.Graph;
 import com.graphhopper.storage.NodeAccess;
 import com.graphhopper.util.EdgeExplorer;
@@ -34,6 +34,7 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import static com.carrotsearch.hppc.Containers.DEFAULT_EXPECTED_ELEMENTS;
 import static com.graphhopper.util.DistancePlaneProjection.DIST_PLANE;
 
 public class RoadDensityCalculator {
@@ -45,7 +46,7 @@ public class RoadDensityCalculator {
     public RoadDensityCalculator(Graph graph) {
         this.graph = graph;
         this.edgeExplorer = graph.createEdgeExplorer();
-        visited = new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } };
+        visited = new GHIntHashSet(DEFAULT_EXPECTED_ELEMENTS);
         deque = new IntArrayDeque(100);
     }
 

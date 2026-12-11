@@ -23,6 +23,9 @@ import com.carrotsearch.hppc.*;
 import com.carrotsearch.hppc.cursors.IntCursor;
 import com.carrotsearch.hppc.procedures.IntProcedure;
 import com.carrotsearch.hppc.procedures.LongIntProcedure;
+import com.graphhopper.coll.GHIntHashSet;
+import com.graphhopper.coll.GHIntObjectHashMap;
+import com.graphhopper.coll.GHLongIntHashMap;
 import com.graphhopper.reader.osm.Pair;
 import com.graphhopper.routing.ev.BooleanEncodedValue;
 import com.graphhopper.storage.BaseGraph;
@@ -31,6 +34,7 @@ import com.graphhopper.util.*;
 
 import java.util.*;
 
+import static com.carrotsearch.hppc.Containers.DEFAULT_EXPECTED_ELEMENTS;
 import static com.graphhopper.util.EdgeIteratorState.REVERSE_STATE;
 
 /**
@@ -64,8 +68,8 @@ public class RestrictionSetter {
             throw new IllegalArgumentException("There must be as many encBits as restrictions. Got: " + encBits.size() + " and " + restrictions.size());
         List<InternalRestriction> internalRestrictions = restrictions.stream().map(this::convertToInternal).toList();
         disableRedundantRestrictions(internalRestrictions, encBits);
-        LongIntMap artificialEdgeKeysByIncViaPairs = new LongIntHashMap() { @Override protected int nextIterationSeed() { return 0; } };
-        IntObjectMap<IntSet> artificialEdgesByEdge = new IntObjectHashMap<>() { @Override protected int nextIterationSeed() { return 0; } };
+        LongIntMap artificialEdgeKeysByIncViaPairs = new GHLongIntHashMap();
+        IntObjectMap<IntSet> artificialEdgesByEdge = new GHIntObjectHashMap<>(DEFAULT_EXPECTED_ELEMENTS);
         for (int i = 0; i < internalRestrictions.size(); i++) {
             if (encBits.get(i).cardinality() < 1) continue;
             InternalRestriction restriction = internalRestrictions.get(i);
@@ -90,7 +94,7 @@ public class RestrictionSetter {
                         });
                         artificialEdges.add(artificialEdge);
                     } else {
-                        IntSet artificialEdges = new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } };
+                        IntSet artificialEdges = new GHIntHashSet(DEFAULT_EXPECTED_ELEMENTS);
                         artificialEdges.add(artificialEdge);
                         artificialEdgesByEdge.put(viaEdge, artificialEdges);
                     }
@@ -125,9 +129,9 @@ public class RestrictionSetter {
             if (encBits.get(i).cardinality() < 1) continue;
             InternalRestriction restriction = internalRestrictions.get(i);
             if (restriction.getEdgeKeys().size() < 3) {
-                IntSet fromEdges = artificialEdgesByEdge.getOrDefault(restriction.getFromEdge(), new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } });
+                IntSet fromEdges = artificialEdgesByEdge.getOrDefault(restriction.getFromEdge(), new GHIntHashSet(DEFAULT_EXPECTED_ELEMENTS));
                 fromEdges.add(restriction.getFromEdge());
-                IntSet toEdges = artificialEdgesByEdge.getOrDefault(restriction.getToEdge(), new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } });
+                IntSet toEdges = artificialEdgesByEdge.getOrDefault(restriction.getToEdge(), new GHIntHashSet(DEFAULT_EXPECTED_ELEMENTS));
                 toEdges.add(restriction.getToEdge());
                 for (int j = 0; j < turnRestrictionEncs.size(); j++) {
                     BooleanEncodedValue turnRestrictionEnc = turnRestrictionEncs.get(j);
@@ -169,7 +173,7 @@ public class RestrictionSetter {
                     encBits.get(i).clear(encIdx);
             }
             // build an index of restrictions to quickly find all restrictions containing a given edge key
-            IntObjectHashMap<List<InternalRestriction>> restrictionsByEdgeKeys = new IntObjectHashMap<>() { @Override protected int nextIterationSeed() { return 0; } };
+            IntObjectHashMap<List<InternalRestriction>> restrictionsByEdgeKeys = new GHIntObjectHashMap<>(DEFAULT_EXPECTED_ELEMENTS);
             for (int i = 0; i < restrictions.size(); i++) {
                 if (!encBits.get(i).get(encIdx))
                     continue;

@@ -20,11 +20,13 @@ package com.graphhopper.routing.ch;
 
 import com.carrotsearch.hppc.*;
 import com.carrotsearch.hppc.sorting.IndirectSort;
+import com.graphhopper.coll.GHIntHashSet;
 import com.graphhopper.routing.util.AllEdgesIterator;
 import com.graphhopper.routing.weighting.Weighting;
 import com.graphhopper.storage.Graph;
 import com.graphhopper.util.GHUtility;
 
+import static com.carrotsearch.hppc.Containers.DEFAULT_EXPECTED_ELEMENTS;
 import static com.graphhopper.util.ArrayUtil.zero;
 
 /**
@@ -79,7 +81,7 @@ public class CHPreparationGraph {
         shortcutsByPrepareEdges = new IntArrayList();
         degrees = new int[nodes];
         origGraphBuilder = edgeBased ? new OrigGraph.Builder() : null;
-        neighborSet = new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } };
+        neighborSet = new GHIntHashSet(DEFAULT_EXPECTED_ELEMENTS);
         nextShortcutId = edges;
     }
 

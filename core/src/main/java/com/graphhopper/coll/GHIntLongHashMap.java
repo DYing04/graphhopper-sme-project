@@ -35,7 +35,6 @@ public class GHIntLongHashMap extends IntLongHashMap {
         super(capacity, loadFactor);
     }
 
-
     @Override
     protected int nextIterationSeed() {
         return 0;

@@ -19,11 +19,15 @@
 package com.graphhopper.util;
 
 import com.carrotsearch.hppc.*;
+import com.graphhopper.coll.GHIntHashSet;
+import com.graphhopper.coll.GHLongHashSet;
 import com.graphhopper.routing.ev.DecimalEncodedValue;
 import com.graphhopper.storage.BaseGraph;
 import com.graphhopper.storage.NodeAccess;
 
 import java.util.*;
+
+import static com.carrotsearch.hppc.Containers.DEFAULT_EXPECTED_ELEMENTS;
 
 /**
  * Creates random graphs for testing purposes. Nodes are aligned on a grid (+jitter), and connected
@@ -107,7 +111,7 @@ public class RandomGraph {
         private LongArrayList generateKnnEdges(Random rnd, int n, double[] lats, double[] lons) {
             record Pair(int j, double d) {
             }
-            var edges = new LongHashSet() { @Override protected int nextIterationSeed() { return 0; } };
+            var edges = new GHLongHashSet(DEFAULT_EXPECTED_ELEMENTS);
             for (int i = 0; i < n; i++) {
                 int ki = kMin + rnd.nextInt(kMax - kMin + 1);
                 var list = new ArrayList<Pair>();
@@ -166,7 +170,7 @@ public class RandomGraph {
                 Random rnd = new Random(trySeed);
                 TmpGraph g = generateTmpGraph(nodes, rnd);
                 LongArrayList treeEdges = findBFSTreeEdgesFromCenter(g);
-                IntSet nodesInTree = new IntHashSet() { @Override protected int nextIterationSeed() { return 0; } };
+                IntSet nodesInTree = new GHIntHashSet(DEFAULT_EXPECTED_ELEMENTS);
                 for (var e : treeEdges) {
                     nodesInTree.add(BitUtil.LITTLE.getIntHigh(e.value));
                     nodesInTree.add(BitUtil.LITTLE.getIntLow(e.value));
@@ -235,7 +239,7 @@ public class RandomGraph {
             visited[center] = true;
             var queue = new ArrayDeque<Integer>();
             queue.add(center);
-            LongSet treeEdges = new LongHashSet() { @Override protected int nextIterationSeed() { return 0; } };
+            LongSet treeEdges = new GHLongHashSet(DEFAULT_EXPECTED_ELEMENTS);
             while (!queue.isEmpty()) {
                 int cur = queue.poll();
                 for (int nb : adjNodes.getOrDefault(cur, List.of())) {

@@ -36,7 +36,6 @@ public class GHObjectIntHashMap<T> extends ObjectIntHashMap<T> {
         super(capacity, loadFactor);
     }
 
-
     public GHObjectIntHashMap(ObjectIntAssociativeContainer container) {
         this(container.size());
         putAll(container);

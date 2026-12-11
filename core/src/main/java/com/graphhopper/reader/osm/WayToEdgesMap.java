@@ -20,8 +20,8 @@ package com.graphhopper.reader.osm;
 
 import com.carrotsearch.hppc.IntArrayList;
 import com.carrotsearch.hppc.LongIntMap;
-import com.carrotsearch.hppc.LongIntHashMap;
 import com.carrotsearch.hppc.cursors.IntCursor;
+import com.graphhopper.coll.GHLongIntHashMap;
 
 import java.util.Iterator;
 
@@ -34,7 +34,7 @@ import static java.util.Collections.emptyIterator;
  */
 public class WayToEdgesMap {
     private static final int RESERVED = -1;
-    private final LongIntMap offsetIndexByWay = new LongIntHashMap() { @Override protected int nextIterationSeed() { return 0; } };
+    private final LongIntMap offsetIndexByWay = new GHLongIntHashMap();
     private final IntArrayList offsets = new IntArrayList();
     private final IntArrayList edges = new IntArrayList();
     private long lastWay = -1;

@@ -35,7 +35,6 @@ public class GHLongHashSet extends LongHashSet {
         super(capacity, loadFactor);
     }
 
-
     @Override
     protected int nextIterationSeed() {
         return 0;

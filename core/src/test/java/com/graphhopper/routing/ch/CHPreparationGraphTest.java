@@ -18,6 +18,7 @@
 
 package com.graphhopper.routing.ch;
 
+import com.carrotsearch.hppc.IntArrayList;
 import com.graphhopper.util.GHUtility;
 import org.junit.jupiter.api.Test;
 
@@ -53,6 +54,24 @@ class CHPreparationGraphTest {
             res.append(iter).append(",");
         }
         assertEquals("3-4 16.0,", res.toString());
+    }
+
+    @Test
+    void disconnectPreservesNeighborIterationOrder() {
+        int[] neighbors = {673, 242, 95, 867, 729, 399};
+        CHPreparationGraph graph = CHPreparationGraph.nodeBased(868, neighbors.length);
+        // Outgoing edges are stored in reverse insertion order.
+        for (int edge = neighbors.length - 1; edge >= 0; edge--) {
+            graph.addEdge(0, neighbors[edge], edge, 1, Double.POSITIVE_INFINITY);
+        }
+        graph.prepareForContraction();
+
+        IntArrayList order = new IntArrayList();
+        for (var neighbor : graph.disconnect(0)) {
+            order.add(neighbor.value);
+        }
+
+        assertArrayEquals(new int[]{867, 673, 399, 95, 242, 729}, order.toArray());
     }
 
     @Test

@@ -20,6 +20,7 @@ package com.graphhopper.routing.subnetwork;
 
 import com.carrotsearch.hppc.*;
 import com.carrotsearch.hppc.cursors.IntCursor;
+import com.graphhopper.coll.GHIntIntHashMap;
 import com.graphhopper.routing.util.AllEdgesIterator;
 import com.graphhopper.routing.util.TraversalMode;
 import com.graphhopper.storage.Graph;
@@ -445,7 +446,7 @@ public class EdgeBasedTarjanSCC {
         private final IntIntHashMap map;
 
         TarjanHashIntIntMap(int keys) {
-            this.map = new IntIntHashMap(keys) { @Override protected int nextIterationSeed() { return 0; } };
+            this.map = new GHIntIntHashMap(keys);
         }
 
         @Override

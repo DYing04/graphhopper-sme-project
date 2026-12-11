@@ -39,7 +39,6 @@ public class GHIntHashSet extends IntHashSet {
         super(capacity, loadFactor);
     }
 
-
     public GHIntHashSet(IntContainer container) {
         this(container.size());
         addAll(container);

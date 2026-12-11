@@ -17,10 +17,8 @@
  */
 package com.graphhopper.coll;
 
-
 /**
- * We often do not mix maps but really need to avoid randomness or that threads can influence each
- * other and so we do not use the default HashOrderMixing employed in HPPC (which does this in a thread-safe manner).
+ * HPPC int-to-object hash map with deterministic iteration order.
  *
  * @author Peter Karich
  */
@@ -37,7 +35,6 @@ public class GHIntObjectHashMap<T> extends com.carrotsearch.hppc.IntObjectHashMa
     public GHIntObjectHashMap(int capacity, double loadFactor) {
         super(capacity, loadFactor);
     }
-
 
     @Override
     protected int nextIterationSeed() {
