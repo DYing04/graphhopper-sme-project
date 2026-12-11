@@ -19,12 +19,17 @@
 package com.graphhopper.routing.ch;
 
 import com.carrotsearch.hppc.*;
+import com.carrotsearch.hppc.cursors.IntCursor;
+import com.carrotsearch.hppc.predicates.IntPredicate;
+import com.carrotsearch.hppc.procedures.IntProcedure;
 import com.carrotsearch.hppc.sorting.IndirectSort;
 import com.graphhopper.coll.GHIntHashSet;
 import com.graphhopper.routing.util.AllEdgesIterator;
 import com.graphhopper.routing.weighting.Weighting;
 import com.graphhopper.storage.Graph;
 import com.graphhopper.util.GHUtility;
+
+import java.util.Iterator;
 
 import static com.carrotsearch.hppc.Containers.DEFAULT_EXPECTED_ELEMENTS;
 import static com.graphhopper.util.ArrayUtil.zero;
@@ -81,7 +86,7 @@ public class CHPreparationGraph {
         shortcutsByPrepareEdges = new IntArrayList();
         degrees = new int[nodes];
         origGraphBuilder = edgeBased ? new OrigGraph.Builder() : null;
-        neighborSet = new GHIntHashSet(DEFAULT_EXPECTED_ELEMENTS);
+        neighborSet = new ContractionNeighborSet();
         nextShortcutId = edges;
     }
 
@@ -313,6 +318,73 @@ public class CHPreparationGraph {
     @FunctionalInterface
     public interface TurnCostFunction {
         double getTurnWeight(int inEdge, int viaNode, int outEdge);
+    }
+
+    // CH preparation draws random priority updates in neighbor iteration order. Use the
+    // HPPC 0.8.1 IntScatterSet order so each draw still applies to the same neighbor.
+    private static final class ContractionNeighborSet extends GHIntHashSet {
+        private ContractionNeighborSet() {
+            super(DEFAULT_EXPECTED_ELEMENTS);
+        }
+
+        @Override
+        public Iterator<IntCursor> iterator() {
+            return new AbstractIterator<>() {
+                private final IntCursor cursor = new IntCursor();
+                private int slot;
+
+                @Override
+                protected IntCursor fetch() {
+                    while (slot <= mask) {
+                        int key = keys[slot++];
+                        if (key != 0) {
+                            cursor.index = slot - 1;
+                            cursor.value = key;
+                            return cursor;
+                        }
+                    }
+                    if (hasEmptyKey && slot == mask + 1) {
+                        cursor.index = slot++;
+                        cursor.value = 0;
+                        return cursor;
+                    }
+                    return done();
+                }
+            };
+        }
+
+        @Override
+        public int[] toArray() {
+            int[] result = new int[size()];
+            int index = hasEmptyKey ? 1 : 0;
+            for (int slot = 0; slot <= mask; slot++) {
+                int key = keys[slot];
+                if (key != 0)
+                    result[index++] = key;
+            }
+            return result;
+        }
+
+        @Override
+        public <T extends IntProcedure> T forEach(T procedure) {
+            forEach((IntPredicate) key -> {
+                procedure.apply(key);
+                return true;
+            });
+            return procedure;
+        }
+
+        @Override
+        public <T extends IntPredicate> T forEach(T predicate) {
+            if (hasEmptyKey && !predicate.apply(0))
+                return predicate;
+            for (int slot = 0; slot <= mask; slot++) {
+                int key = keys[slot];
+                if (key != 0 && !predicate.apply(key))
+                    break;
+            }
+            return predicate;
+        }
     }
 
     private static class PrepareGraphEdgeExplorerImpl implements PrepareGraphEdgeExplorer, PrepareGraphEdgeIterator {
