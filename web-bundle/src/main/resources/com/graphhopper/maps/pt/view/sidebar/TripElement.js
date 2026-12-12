@@ -92,6 +92,7 @@ const LegDescription = ({
     decorationType: TripElementDecorationType.NONE
   }, React.createElement("img", {
     src: icon,
+    alt: "",
     className: "legDescriptionIcon"
   }), React.createElement("div", {
     className: "legRowDescription"
