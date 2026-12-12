@@ -212,7 +212,8 @@ class SearchInput extends React.Component {
             let number = Number.parseFloat(value);
             return Number.isNaN(number) ? 0 : number;
         });
-        return new mapboxgl.LngLat(map[1],map[0]);
+        // a partly typed value like "4" has no longitude yet, so fall back to 0 instead of throwing
+        return new mapboxgl.LngLat(map[1] ?? 0, map[0] ?? 0);
     }
 
 }
