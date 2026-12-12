@@ -30,6 +30,10 @@ jobs:
             ${{ runner.os }}-maven-
 
       - name: Build ${{ matrix.java-version }}
+        # Temporary compatibility for MapDB 1.0.8 on Java 28.
+        # Remove after its legacy reflection usage is resolved.
+        env:
+          JAVA_TOOL_OPTIONS: ${{ matrix.java-version == '28-ea' && '-Djdk.reflect.allowNonSerializableConstruction=true' || '' }}
         run: mvn -B clean verify
 
       - name: Checkstyle
