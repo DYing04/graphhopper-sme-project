@@ -53,9 +53,9 @@ I compiled the fork and read the calls from the bytecode with `javap -c`, then c
 | Search | Question it answers | Result |
 |---|---|---|
 | **Backward** (against the arrows, Figure 1) | Who can be affected by the change? | 58 methods in 7 modules, up to four web services |
-| **Forward** (along the arrows, Figure 2) | What does `getTurn()` rely on? | 14 methods: 7 in `InstructionsOutgoingEdges`, 6 in `InstructionsHelper` and 1 in `AngleCalc` |
+| **Forward** (along the arrows, Figure 2) | What does `getTurn()` rely on? | 14 methods called directly: 7 in `InstructionsOutgoingEdges`, 6 in `InstructionsHelper` and 1 in `AngleCalc`. Through these it also relies on others, such as `getSpeed()` and `isTheSameRoadClassAndLink()` |
 
-- **Candidate Impact Set (CIS):** `getTurn()`, the 58 methods from the backward search, and the code that reads the result: `GpxConversions`, `InstructionListSerializer`, `NavigateResponseConverter` and `PathMerger.updateInstructionsWithContext()`.
+- **Candidate Impact Set (CIS):** `getTurn()`, the 58 methods from the backward search, and the code that reads the result: `Instruction.getTurnDescription()`, `GpxConversions`, `InstructionListSerializer`, `NavigateResponseConverter` and `PathMerger.updateInstructionsWithContext()`.
 - **Degree of `getTurn()` in Figure 2:** in-degree 1, out-degree 14.
 - The actual (AIS), discovered (DIS) and false-positive (FPIS) sets are only known after the change is implemented, so they are not given here.
 
@@ -72,7 +72,7 @@ I compiled the fork and read the calls from the bytecode with `javap -c`, then c
 
 1. **A small private method has a system-wide effect.** `getTurn()` has an in-degree of 1 (only `next()` calls it), so it looks safe to change. Following the arrows back shows that it reaches all four services in the table.
 2. **Public transport is easy to miss.** `TripFromLabel` calls `next()` and `finish()` directly (lines 409 and 412) and skips `calcInstructions()`. A fix placed in `calcInstructions()` would therefore not reach `/route-pt`, while a change in `getTurn()` would.
-3. **Adding a new turn type is riskier than adjusting a rule.** The result is a plain number (`sign`) that other modules interpret. In `NavigateResponseConverter`, `getModifier()` ends with `default: return null`. A new number would compile without errors, but navigation apps would receive no direction for that turn.
+3. **Adding a new turn type is riskier than adjusting a rule.** The result is a plain number (`sign`) that other modules interpret. In `NavigateResponseConverter`, `getModifier()` ends with `default: return null`. A new number would compile without errors, but navigation apps would receive no direction for that turn. `Instruction.getTurnDescription()`, which writes the text for all four services, would also fall back to its "unknown" message.
 4. **The most sensitive helper is `isSameName()`.** Four methods call it, from 11 places, to decide whether the driver stays on the same road. Changing it would affect several decisions at once.
 5. **Some callers are not affected every time.** `next()` calls `getTurn()` only at ordinary junctions. The first instruction, roundabouts and the arrival message are created elsewhere, and a `/route` request with `instructions=false` skips the component. The call graph shows what *can* be affected, not what always is, so the CIS may contain false positives.
 6. **Arrows alone do not show how a returned value spreads.** This is a known limit of call graphs. `NavigateResponseConverter` never calls `getTurn()`, but it reads the `sign` that `getTurn()` returned. I found these readers by tracing who uses `Instruction.getSign()`, and added them to Figure 1 and the CIS.
