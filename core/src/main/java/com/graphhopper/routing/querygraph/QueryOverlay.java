@@ -21,6 +21,9 @@ package com.graphhopper.routing.querygraph;
 import com.carrotsearch.hppc.*;
 import com.carrotsearch.hppc.cursors.DoubleCursor;
 import com.carrotsearch.hppc.cursors.IntObjectCursor;
+import com.graphhopper.coll.GHIntDoubleHashMap;
+import com.graphhopper.coll.GHIntHashSet;
+import com.graphhopper.coll.GHIntLongHashMap;
 import com.graphhopper.coll.GHIntObjectHashMap;
 import com.graphhopper.routing.weighting.Weighting;
 import com.graphhopper.storage.BaseGraph;
@@ -29,6 +32,8 @@ import com.graphhopper.util.PointList;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.carrotsearch.hppc.Containers.DEFAULT_EXPECTED_ELEMENTS;
 
 /**
  * This class holds the data that is necessary to add additional nodes and edges to an existing graph, as it is needed
@@ -87,11 +92,11 @@ class QueryOverlay {
     }
 
     static WeightsAndTimes calcAdjustedVirtualWeightsAndTimes(List<VirtualEdgeIteratorState> virtualEdges, BaseGraph baseGraph, Weighting weighting) {
-        IntDoubleScatterMap weights = new IntDoubleScatterMap(virtualEdges.size());
-        IntLongScatterMap times = new IntLongScatterMap(virtualEdges.size());
+        IntDoubleHashMap weights = new GHIntDoubleHashMap(virtualEdges.size());
+        IntLongHashMap times = new GHIntLongHashMap(virtualEdges.size());
 
-        IntObjectMap<List<VirtualEdgeIteratorState>> virtualEdgesByOriginalKey = new IntObjectScatterMap<>();
-        IntSet edgesSet = new IntScatterSet();
+        IntObjectMap<List<VirtualEdgeIteratorState>> virtualEdgesByOriginalKey = new GHIntObjectHashMap<>(DEFAULT_EXPECTED_ELEMENTS);
+        IntSet edgesSet = new GHIntHashSet(DEFAULT_EXPECTED_ELEMENTS);
         for (VirtualEdgeIteratorState v : virtualEdges) {
             List<VirtualEdgeIteratorState> edges = virtualEdgesByOriginalKey.get(v.getOriginalEdgeKey());
             if (edges == null) {
