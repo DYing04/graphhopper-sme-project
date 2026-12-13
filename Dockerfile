@@ -6,6 +6,8 @@
 # The source is fetched from GitHub, not copied from this folder. That lets this one file build any version,
 # including v0-baseline, which was tagged before this file existed:
 #   docker build --build-arg SOURCE_REF=v0-baseline -t graphhopper-before .
+#
+# Docker remembers the last download, so add --no-cache to pick up new commits on a branch such as master.
 
 FROM maven:3.9-eclipse-temurin-25 AS build
 
