@@ -1,0 +1,83 @@
+# GraphHopper configuration for the P2 benchmark (benchmark/p2/bench.py).
+#
+# This is config-example.yml with the settings of KnownGoodRoutesTest, so that the benchmark serves the same
+# routes the test checks. Differences from config-example.yml:
+# - an extra profile car_tc with the turn costs that config-example.yml shows commented out for car
+# - CH for every profile (car, car_tc, bike, foot), not only car
+# - the SRTM cache folder is set, so that the elevation tile is read from a local copy and nothing is downloaded
+# - the server binds to 127.0.0.1 on ports chosen by the script, never 8989/8990
+# - logging goes to the console only (the script writes it to a file); the request log line of every route
+#   request is kept (discarding_threshold: 0), because the script reads it to check that CH was used or not
+#
+# Values written as "@@NAME@@" are filled in by bench.py for every run. The filled-in copy is kept with the results.
+
+graphhopper:
+  datareader.file: "@@MAP@@"
+  graph.location: "@@GRAPH@@"
+
+  profiles:
+    - name: car
+      custom_model_files: [car.json]
+    - name: car_tc
+      turn_costs:
+        vehicle_types: [motorcar, motor_vehicle]
+        u_turn_costs: 60
+      custom_model_files: [car.json]
+    - name: bike
+      custom_model_files: [bike.json, bike_elevation.json]
+    - name: foot
+      custom_model_files: [foot.json, foot_elevation.json]
+
+  profiles_ch:
+    - profile: car
+    - profile: car_tc
+    - profile: bike
+    - profile: foot
+
+  profiles_lm: []
+
+  graph.encoded_values: |
+    car_access, car_average_speed, country, road_class, track_type, roundabout, max_speed, road_environment,
+    foot_access, foot_average_speed, foot_priority, foot_road_access, sidewalk, hike_rating, average_slope,
+    bike_access, bike_average_speed, bike_priority, bike_road_access, bike_network, mtb_rating, ferry_speed
+
+  graph.elevation.provider: srtm
+  graph.elevation.cache_dir: "@@SRTM@@"
+
+  prepare.min_network_size: 200
+  prepare.subnetworks.threads: 1
+
+  routing.snap_preventions_default: tunnel, bridge, ferry
+  routing.non_ch.max_waypoint_distance: 1000000
+
+  import.osm.ignored_highways: ''
+  graph.dataaccess.default_type: RAM
+
+server:
+  application_connectors:
+    - type: http
+      port: "@@PORT@@"
+      bind_host: 127.0.0.1
+      max_request_header_size: 50k
+  request_log:
+    appenders: []
+  admin_connectors:
+    - type: http
+      port: "@@ADMIN_PORT@@"
+      bind_host: 127.0.0.1
+
+logging:
+  appenders:
+    - type: console
+      time_zone: UTC
+      discarding_threshold: 0
+      log_format: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  loggers:
+    "com.graphhopper.osm_warnings":
+      level: DEBUG
+      additive: false
+      appenders:
+        - type: file
+          currentLogFilename: osm_warnings.log
+          archive: false
+          logFormat: '[%level] %msg%n'
