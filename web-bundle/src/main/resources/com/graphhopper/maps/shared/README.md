@@ -44,6 +44,10 @@ values, so dark mode keeps working.
 | `GHDemo.fetchChecked(url)` | The same, but returns the response, for answers that are not JSON (such as CSV). |
 | `GHDemo.serverUrl(path)` | A full URL on the same server with the page's own `http:` or `https:`, for libraries that need a full URL. |
 
+**Vue or React pages:** keep the `gh-status` element outside the part that Vue or React renders (for
+example just after the Vue form, inside the same `gh-panel`). Vue and React replace the elements they
+control, so a status element inside them is lost and its messages never show.
+
 Example:
 
 ```js
