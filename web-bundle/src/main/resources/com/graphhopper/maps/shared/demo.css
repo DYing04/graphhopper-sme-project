@@ -1,0 +1,239 @@
+/*
+ *  Licensed to GraphHopper GmbH under one or more contributor
+ *  license agreements. See the NOTICE file distributed with this work for
+ *  additional information regarding copyright ownership.
+ *
+ *  GraphHopper GmbH licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except in
+ *  compliance with the License. You may obtain a copy of the License at
+ *
+ *       http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+
+/* Shared look for the demo pages (isochrone, map-matching, pt). See README.md in this folder. */
+
+:root {
+    --gh-bg: #ffffff;
+    --gh-surface: #f4f5f7;
+    --gh-text: #1f2328;
+    --gh-muted: #5b616b;
+    --gh-border: #d0d4da;
+    --gh-accent: #1a66d2;
+    --gh-accent-text: #ffffff;
+    --gh-focus: #1a66d2;
+    --gh-error: #b42318;
+    --gh-error-bg: #fdecea;
+    --gh-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    --gh-radius: 8px;
+    --gh-font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --gh-panel-width: 300px;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --gh-bg: #1e1f22;
+        --gh-surface: #2a2c30;
+        --gh-text: #e6e6e6;
+        --gh-muted: #a0a4ab;
+        --gh-border: #3a3d43;
+        --gh-accent: #5b9cff;
+        --gh-accent-text: #101114;
+        --gh-focus: #8bb8ff;
+        --gh-error: #ff8a80;
+        --gh-error-bg: #3b1f1d;
+        --gh-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+        color-scheme: dark;
+    }
+}
+
+/* A box that floats over the map: at the side on a laptop, at the bottom on a phone. */
+.gh-panel {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 10;
+    box-sizing: border-box;
+    width: var(--gh-panel-width);
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+    padding: 14px 16px;
+    background: var(--gh-bg);
+    color: var(--gh-text);
+    border: 1px solid var(--gh-border);
+    border-radius: var(--gh-radius);
+    box-shadow: var(--gh-shadow);
+    font-family: var(--gh-font);
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+    .gh-panel {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        max-height: 50%;
+        border-radius: var(--gh-radius) var(--gh-radius) 0 0;
+    }
+}
+
+.gh-title {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.gh-hint {
+    margin: 0 0 12px;
+    color: var(--gh-muted);
+    font-size: 14px;
+}
+
+/* One label above one input. */
+.gh-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.gh-label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.gh-input,
+.gh-select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    background: var(--gh-bg);
+    color: var(--gh-text);
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    font: inherit;
+}
+
+/* A group of checkboxes or radio buttons. */
+.gh-group {
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+}
+
+.gh-group legend {
+    padding: 0;
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.gh-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.gh-check input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--gh-accent);
+}
+
+.gh-button {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 8px 16px;
+    background: var(--gh-surface);
+    color: var(--gh-text);
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* The one main action on the page. */
+.gh-button--primary {
+    width: 100%;
+    background: var(--gh-accent);
+    color: var(--gh-accent-text);
+    border-color: var(--gh-accent);
+}
+
+.gh-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.gh-input:focus-visible,
+.gh-select:focus-visible,
+.gh-button:focus-visible,
+.gh-check input:focus-visible {
+    outline: 3px solid var(--gh-focus);
+    outline-offset: 2px;
+}
+
+/* Status line: loading, error or info. Empty means hidden. Filled by GHDemo in demo.js. */
+.gh-status {
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.gh-status:empty {
+    display: none;
+}
+
+.gh-status--loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gh-muted);
+}
+
+.gh-status--loading::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--gh-border);
+    border-top-color: var(--gh-accent);
+    border-radius: 50%;
+    animation: gh-spin 0.8s linear infinite;
+}
+
+.gh-status--error {
+    padding: 8px 10px;
+    background: var(--gh-error-bg);
+    color: var(--gh-error);
+    border: 1px solid var(--gh-error);
+    border-radius: 6px;
+}
+
+.gh-status--info {
+    color: var(--gh-muted);
+}
+
+@keyframes gh-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gh-status--loading::before {
+        animation: none;
+    }
+}
