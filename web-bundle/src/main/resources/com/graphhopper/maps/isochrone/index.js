@@ -16,16 +16,20 @@
  *  limitations under the License.
  */
 
+var statusEl = document.getElementById('status');
+
 var menu = new Vue({
     el: '#menu',
     data: {
         layer: 'raster',
         showGraph: false,
-        isochroneRadius: 600,
+        // the user types minutes, the server needs seconds (see timeLimitSeconds)
+        isochroneMinutes: 10,
         showSpt: false,
-        isochronePoint: undefined,
+        isochronePoint: '',
         isochroneProfile: undefined,
-        isochroneProfiles: []
+        isochroneProfiles: [],
+        loading: false
     },
     methods: {
         changeLayer: function (event) {
@@ -37,20 +41,61 @@ var menu = new Vue({
         toggleGHMvt: function (event) {
             setGHMvtVisible(map, event.target.checked);
         },
-        updateIsochrone: function (event) {
-            if (!this.isochronePoint)
+        // vehicle, time or SPT changed: redraw, but only if there is already a start point
+        updateIfPoint: function () {
+            if (this.isochronePoint.trim())
+                this.updateIsochrone();
+        },
+        updateIsochrone: function () {
+            var point = parsePoint(this.isochronePoint);
+            if (!point) {
+                GHDemo.showError(statusEl, 'Enter the start point as latitude, longitude, for example 43.7384, 7.4246. Or click the map.');
                 return;
-            var coordinates = this.isochronePoint.split(',')
-                .map(item => item.trim())
-                .map(parseFloat);
-            if (coordinates.length != 2) {
-                console.error('invalid point: ' + this.isochronePoint);
-            } else {
-                _updateIsochrone({ lng: coordinates[1], lat: coordinates[0] });
             }
+            _updateIsochrone(point);
         }
     }
 });
+
+// "43.7384, 7.4246" -> {lat, lng}, or null if it is not a valid point
+function parsePoint(text) {
+    var parts = (text || '').split(',').map(item => item.trim());
+    if (parts.length !== 2 || parts[0] === '' || parts[1] === '')
+        return null;
+    var lat = Number(parts[0]);
+    var lng = Number(parts[1]);
+    if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
+        return null;
+    return { lat: lat, lng: lng };
+}
+
+// minutes from the form -> seconds for the server, or null if the time is not valid
+function timeLimitSeconds() {
+    var minutes = Number(menu.isochroneMinutes);
+    if (!isFinite(minutes) || minutes <= 0)
+        return null;
+    return Math.round(minutes * 60);
+}
+
+// [minLon, minLat, maxLon, maxLat] of the map data, from /info. The server does not reject points
+// outside it: it silently snaps them to the nearest road inside, so the page has to check.
+var mapBbox;
+
+function isInsideMap(lngLat) {
+    return !mapBbox || (lngLat.lng >= mapBbox[0] && lngLat.lat >= mapBbox[1] &&
+        lngLat.lng <= mapBbox[2] && lngLat.lat <= mapBbox[3]);
+}
+
+// turn a GraphHopper error into a sentence a user understands
+function describeError(e) {
+    var message = (e && e.message) || '';
+    if (/out of bounds/i.test(message))
+        return 'This point is outside the area this server has map data for. Pick a point inside the grey box on the map.';
+    if (/cannot find point|could not find point|not found/i.test(message))
+        return 'No road was found near this point. Pick a point closer to a road.';
+    return 'Could not calculate the area. ' + message;
+}
+
 var mapTilerKey = 'ADD_YOUR_KEY_HERE';
 var rasterStyle = {
     'version': 8,
@@ -74,13 +119,15 @@ var rasterStyle = {
 };
 var vectorStyle = 'https://api.maptiler.com/maps/basic/style.json?key=' + mapTilerKey;
 
-fetch('/info')
-    .then(response => response.json())
+GHDemo.showLoading(statusEl, 'Loading the map…');
+GHDemo.fetchJson('/info')
     .then(json => {
         _updateProfiles(json.profiles);
+        mapBbox = json.bbox;
         _drawMap(json.bbox);
-        })
-    .catch(e => console.error('Could not receive bbox from GH server', e));
+        GHDemo.clearStatus(statusEl);
+    })
+    .catch(e => GHDemo.showError(statusEl, 'Could not load the map data from the server. ' + e.message));
 
 function _updateProfiles(profiles) {
     menu.isochroneProfiles = profiles.map(p => p.name)
@@ -105,7 +152,7 @@ function _drawMap(bbox) {
         // add GraphHopper vector tiles of road network. this is also called when we change the style
         map.addSource('gh-mvt', {
             type: 'vector',
-            tiles: ['http://' + window.location.host + '/mvt/{z}/{x}/{y}.mvt']
+            tiles: [GHDemo.serverUrl('/mvt/{z}/{x}/{y}.mvt')]
         });
         var boundsPolygon = [[bbox[0], bbox[1]], [bbox[2], bbox[1]], [bbox[2], bbox[3]], [bbox[0], bbox[3]], [bbox[0], bbox[1]]];
         map.addLayer({
@@ -149,36 +196,67 @@ function _drawMap(bbox) {
             // we make sure the map labels stay on top
         }, getFirstSymbolLayer(map));
     });
+    map.on('error', function (e) {
+        // the vector style needs a MapTiler key; without one, say so instead of showing a blank map
+        if (menu.layer === 'vector')
+            GHDemo.showError(statusEl, 'The vector map style needs a MapTiler key, which this server does not have. Choose Raster instead.');
+    });
     map.on('click', function (e) {
         _updateIsochrone(e.lngLat);
     });
 }
 
 function _updateIsochrone(lngLat) {
-    menu.isochronePoint = lngLat.lat.toFixed(6) + "," + lngLat.lng.toFixed(6);
+    menu.isochronePoint = lngLat.lat.toFixed(6) + ", " + lngLat.lng.toFixed(6);
+    if (!map) {
+        GHDemo.showError(statusEl, 'The map is still loading. Try again in a moment.');
+        return;
+    }
+    if (!isInsideMap(lngLat)) {
+        removeIsoLayers();
+        GHDemo.showError(statusEl, 'This point is outside the area this server has map data for. Pick a point inside the grey box on the map.');
+        return;
+    }
+    var seconds = timeLimitSeconds();
+    if (seconds === null) {
+        GHDemo.showError(statusEl, 'Enter a travel time of at least 1 minute.');
+        return;
+    }
     if (menu.showSpt)
-        fetchAndDrawSPT(lngLat);
+        fetchAndDrawSPT(lngLat, seconds);
     else
-        fetchAndDrawIsoline(lngLat);
+        fetchAndDrawIsoline(lngLat, seconds);
 }
 
-function fetchAndDrawSPT(point) {
-    // fetch GraphHopper isochrone and draw on map
-    var counter = 0;
-    var coordinates = [];
-    var radius = menu.isochroneRadius;
+function startLoading(text) {
+    menu.loading = true;
+    GHDemo.showLoading(statusEl, text);
+}
+
+function stopLoading() {
+    menu.loading = false;
+}
+
+function fetchAndDrawSPT(point, seconds) {
+    // fetch the shortest path tree as CSV and draw every road reached
     var profile = menu.isochroneProfile;
-    Papa.parse("http://" + window.location.host + "/spt?profile=" + profile + "&point=" + point.lat + "," + point.lng + "&columns=prev_longitude,prev_latitude,longitude,latitude,distance,time&time_limit=" + radius, {
-        download: true,
-        worker: true,
-        step: function (results) {
-            var d = results.data;
-            // skip the first line (column names) and the second (root node)
-            if (counter > 1)
-                coordinates.push([[parseFloat(d[0]), parseFloat(d[1])], [parseFloat(d[2]), parseFloat(d[3])]]);
-            counter++;
-        },
-        complete: function () {
+    var url = "/spt?profile=" + encodeURIComponent(profile) + "&point=" + point.lat + "," + point.lng +
+        "&columns=prev_longitude,prev_latitude,longitude,latitude,distance,time&time_limit=" + seconds;
+    startLoading('Calculating every road you can reach…');
+    GHDemo.fetchChecked(url)
+        .then(response => response.text())
+        .then(csv => {
+            var counter = 0;
+            var coordinates = [];
+            Papa.parse(csv, {
+                step: function (results) {
+                    var d = results.data;
+                    // skip the first line (column names) and the second (root node)
+                    if (counter > 1 && d.length >= 4)
+                        coordinates.push([[parseFloat(d[0]), parseFloat(d[1])], [parseFloat(d[2]), parseFloat(d[3])]]);
+                    counter++;
+                }
+            });
             var geojson = {
                 'type': 'FeatureCollection',
                 'features': [
@@ -191,30 +269,35 @@ function fetchAndDrawSPT(point) {
                     }
                 ]
             };
-            drawIsoLayer(geojson, coordinates);
-        },
-        error: function (e) {
-            console.error('error when trying to show SPT', e);
-        }
-    });
-}
-
-function fetchAndDrawIsoline(point) {
-    var radius = menu.isochroneRadius;
-    var profile = menu.isochroneProfile;
-    fetch("/isochrone?profile=" + profile + "&point=" + point.lat + "," + point.lng + "&time_limit=" + radius + (profile === "pt" ? "&pt.earliest_departure_time=" + new Date().toISOString() : ""))
-        .then(response => response.json())
-        .then(data => {
-            console.log('isoline took: ' + data.info.took + 'ms');
-            // since we do not use the buckets parameter there is always just one polygon
-            drawIsoLayer(data.polygons[0], undefined)
+            drawIsoLayer(geojson);
+            stopLoading();
+            GHDemo.showInfo(statusEl, coordinates.length + ' road pieces reached within ' + menu.isochroneMinutes + ' minutes by ' + profile + '.');
         })
         .catch(e => {
-            console.error('error when trying to show isoline', e)
+            stopLoading();
+            removeIsoLayers();
+            GHDemo.showError(statusEl, describeError(e));
         });
 }
 
-function drawIsoLayer(geojson, coordinates) {
+function fetchAndDrawIsoline(point, seconds) {
+    var profile = menu.isochroneProfile;
+    startLoading('Calculating the area…');
+    GHDemo.fetchJson("/isochrone?profile=" + encodeURIComponent(profile) + "&point=" + point.lat + "," + point.lng + "&time_limit=" + seconds + (profile === "pt" ? "&pt.earliest_departure_time=" + new Date().toISOString() : ""))
+        .then(data => {
+            // since we do not use the buckets parameter there is always just one polygon
+            drawIsoLayer(data.polygons[0]);
+            stopLoading();
+            GHDemo.showInfo(statusEl, 'The blue line shows where you can get to within ' + menu.isochroneMinutes + ' minutes by ' + profile + '.');
+        })
+        .catch(e => {
+            stopLoading();
+            removeIsoLayers();
+            GHDemo.showError(statusEl, describeError(e));
+        });
+}
+
+function drawIsoLayer(geojson) {
     removeIsoLayers();
     var source = map.getSource('isochrone');
     if (!source) {
@@ -230,26 +313,32 @@ function drawIsoLayer(geojson, coordinates) {
         'type': 'line',
         'source': 'isochrone',
         'paint': {
-            'line-color': '#0000e1'
+            'line-color': '#0000e1',
+            'line-width': 2
         }
     }, getFirstSymbolLayer(map));
 }
 
 function removeIsoLayers() {
-    if (map.getLayer('isochrone-layer')) {
+    if (map && map.getLayer('isochrone-layer')) {
         map.removeLayer('isochrone-layer');
     }
 }
 
 function setLayer(map, layerId) {
+    GHDemo.clearStatus(statusEl);
+    // diff: false makes mapbox load the style from scratch, so 'style.load' fires and the
+    // map-area box and road network layer are added again
     if (layerId == 'vector') {
-        map.setStyle(vectorStyle);
+        map.setStyle(vectorStyle, { diff: false });
     } else if (layerId == 'raster') {
-        map.setStyle(rasterStyle);
+        map.setStyle(rasterStyle, { diff: false });
     }
 }
 
 function setGHMvtVisible(map, visible) {
+    if (!map || !map.getLayer('gh'))
+        return;
     if (visible) {
         map.setLayoutProperty('gh', 'visibility', 'visible');
     } else {
