@@ -20,7 +20,7 @@ package com.graphhopper.routing.querygraph;
 
 import com.carrotsearch.hppc.LongArrayList;
 import com.carrotsearch.hppc.predicates.IntObjectPredicate;
-import com.graphhopper.coll.GHIntObjectHashMap;
+import com.graphhopper.coll.BaselineOrderIntObjectHashMap;
 import com.graphhopper.search.KVStorage;
 import com.graphhopper.storage.Graph;
 import com.graphhopper.storage.IntsRef;
@@ -69,7 +69,7 @@ class QueryOverlayBuilder {
      * swapped.
      */
     private void buildVirtualEdges(List<Snap> snaps) {
-        GHIntObjectHashMap<List<Snap>> edge2res = new GHIntObjectHashMap<>(snaps.size());
+        BaselineOrderIntObjectHashMap<List<Snap>> edge2res = new BaselineOrderIntObjectHashMap<>(snaps.size());
 
         // Phase 1
         // calculate snapped point and swap direction of closest edge if necessary
