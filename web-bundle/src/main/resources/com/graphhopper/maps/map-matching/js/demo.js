@@ -6,7 +6,6 @@ var iconObject = L.icon({
 });
 
 $(document).ready(function (e) {
-    jQuery.support.cors = true;
 
     var mmMap = createMap('map-matching-map');
     var mmClient = new GraphHopperMapMatching(/*{host: "https://graphhopper.com/api/1/", key: ""}*/);
