@@ -1,6 +1,7 @@
 ### 12.0 [not yet released]
 
 - upgraded HPPC to 0.13.0; seven collection constructors taking a `HashOrderMixingStrategy` were removed, see docs/migration/hppc-0.13.md
+- demo pages: upgraded jQuery 2.2.3 → 4.1.0, Leaflet 1.5.1 → 1.9.4 and Moment 2.24.0 → 2.31.0; fixed accessibility issues; the map-matching page now uses OpenStreetMap tiles by default
 - removed CarAccessParser, car_access is now created from ModeAccessParser: the tracktype is no longer considered (car.json blocks grade4 and grade5, add a similar rule to your own models), direction-specific and conditional restrictions are evaluated like for hgv_access; allow and restrict are supported in addition to block_private
 - An unknown tracktype value like grade6 is now GRADE5 instead of MISSING.
 - the KVStorage (path details like access_conditional) now only gets the :conditional tags of access keys (access, vehicle, motor_vehicle, motorcar, motorcycle, hgv, psv, bus, hov, bicycle, foot, optionally :forward/:backward), no longer every :conditional tag like oneway:conditional or parking:*:conditional (requires reimport)
