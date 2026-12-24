@@ -24,8 +24,28 @@ class SearchInput extends React.Component {
         this.onChange = this.onChange.bind(this);
         this.handleInputChange = this.handleInputChange.bind(this);
         this.state = {
-            isShowingOptions: false
+            isShowingOptions: false,
+            // what the user has typed so far; kept separately so a half-typed coordinate is not reformatted
+            fromText: SearchInput.toText(props.search.from),
+            toText: SearchInput.toText(props.search.to)
         };
+    }
+
+    componentDidUpdate(prevProps) {
+        // a marker was set or moved on the map: show the new coordinate in the box
+        if (prevProps.search.from !== this.props.search.from && !SearchInput.sameAsText(this.props.search.from, this.state.fromText))
+            this.setState({fromText: SearchInput.toText(this.props.search.from)});
+        if (prevProps.search.to !== this.props.search.to && !SearchInput.sameAsText(this.props.search.to, this.state.toText))
+            this.setState({toText: SearchInput.toText(this.props.search.to)});
+    }
+
+    static toText(lngLat) {
+        return lngLat != null ? [lngLat.lat, lngLat.lng].toString() : "";
+    }
+
+    static sameAsText(lngLat, text) {
+        const parsed = SearchInput.parseCoordinate(text);
+        return lngLat != null && parsed != null && parsed.lat === lngLat.lat && parsed.lng === lngLat.lng;
     }
 
     render() {
@@ -34,12 +54,12 @@ class SearchInput extends React.Component {
         }, React.createElement("div", {
             className: "locationInput"
         }, React.createElement(TextInput, {
-            value: this.props.search.from != null ? [this.props.search.from.lat,this.props.search.from.lng].toString() : "",
+            value: this.state.fromText,
             label: "From",
             actionType: SearchActionType.FROM,
             onChange: this.onChange
         }), React.createElement(TextInput, {
-            value: this.props.search.to != null ? [this.props.search.to.lat,this.props.search.to.lng].toString() : "",
+            value: this.state.toText,
             label: "To",
             actionType: SearchActionType.TO,
             onChange: this.onChange
@@ -61,10 +81,12 @@ class SearchInput extends React.Component {
             className: "dateTimeContainer"
         }, React.createElement(TimeInput, {
             value: this.props.search.departureDateTime.format("HH:mm"),
+            ariaLabel: "Time",
             onChange: this.onChange,
             actionType: SearchActionType.DEPARTURE_TIME
         }), React.createElement(DateInput, {
             value: this.props.search.departureDateTime.format("YYYY-MM-DD"),
+            ariaLabel: "Date",
             onChange: this.onChange,
             actionType: SearchActionType.DEPARTURE_DATE
         })) : ""), React.createElement("div", null, React.createElement("button", {
@@ -157,15 +179,13 @@ class SearchInput extends React.Component {
 
         switch (action.type) {
             case SearchActionType.FROM:
-                this.props.onSearchChange({
-                    from: this.createFromString(action.value)
-                });
+                this.setState({fromText: action.value});
+                this.updatePointIfComplete("from", action.value);
                 break;
 
             case SearchActionType.TO:
-                this.props.onSearchChange({
-                    to: this.createFromString(action.value)
-                });
+                this.setState({toText: action.value});
+                this.updatePointIfComplete("to", action.value);
                 break;
 
             case SearchActionType.DEPARTURE_TIME:
@@ -206,14 +226,21 @@ class SearchInput extends React.Component {
         }
     }
 
-    createFromString(coord) {
-        let split = coord.split(",");
-        let map = split.map(value => {
-            let number = Number.parseFloat(value);
-            return Number.isNaN(number) ? 0 : number;
-        });
-        // a partly typed value like "4" has no longitude yet, so fall back to 0 instead of throwing
-        return new mapboxgl.LngLat(map[1] ?? 0, map[0] ?? 0);
+    updatePointIfComplete(key, text) {
+        // only send a new point (and a route request) once the text is a full "lat,lng" pair
+        const point = SearchInput.parseCoordinate(text);
+        if (point !== null) this.props.onSearchChange({[key]: point});
+    }
+
+    static parseCoordinate(text) {
+        const parts = text.split(",");
+        if (parts.length !== 2) return null;
+        const numberPattern = /^\s*-?\d+(\.\d+)?\s*$/;
+        if (!numberPattern.test(parts[0]) || !numberPattern.test(parts[1])) return null;
+        const lat = Number.parseFloat(parts[0]);
+        const lng = Number.parseFloat(parts[1]);
+        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+        return new mapboxgl.LngLat(lng, lat);
     }
 
 }

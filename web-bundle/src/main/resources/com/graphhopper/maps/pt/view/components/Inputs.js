@@ -46,6 +46,7 @@ const Select = ({
 const Input = ({
                    value,
                    label = "",
+                   ariaLabel,
                    type,
                    actionType,
                    onChange
@@ -54,7 +55,7 @@ const Input = ({
         className: "inputContainer"
     }, React.createElement(SecondaryText, null, label), React.createElement("input", {
         className: "input",
-        "aria-label": label || undefined,
+        "aria-label": ariaLabel || label || undefined,
         type: type,
         value: value,
         onChange: e => onChange({
