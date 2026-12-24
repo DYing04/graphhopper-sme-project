@@ -9,8 +9,8 @@ HPPC 0.8.1 was upgraded to 0.13.0 in P3 (#20). This note lists every test or rou
 |1|`GraphHopperTest.testMonacoDifferentAlgorithms` (dijkstrabi, CH): visited nodes|45|43|45|CH neighbour order|Keep 45. Same route: 3,587.57 m, 105 points|
 |2|`GraphHopperTest.testMonacoDifferentAlgorithms` (astarbi, CH): visited nodes|43|41|43|CH neighbour order|Keep 43. Same route as row 1|
 |3|`AlternativeRouteEdgeCHTest.testCalcOtherAlternatives`: paths found|2 (40 km shortest + 58 km)|3 (40 km shortest + 50 km and 90 km)|2|CH neighbour order|Keep the original. The shortest path is the same and both sets are within the test's limit|
-|4|`EdgeBasedNodeContractorTest.testNodeContraction\_duplicateEdge\_severalLoops`: shortcuts|11 shortcuts|Same 11 shortcuts, different order, 2 skip-edge IDs swapped|Same as 0.8.1|`BridgePathFinder` map order|Keep the original. Only internal IDs changed|
-|5|`RestrictionSetterTest.artificialEdgeSnapping\_twoVirtualNodes`: virtual node IDs|8/7/9|9/7/8|8/7/9|`QueryOverlayBuilder` map order|Keep the original. Only internal IDs changed|
+|4|`EdgeBasedNodeContractorTest.testNodeContraction_duplicateEdge_severalLoops`: shortcuts|11 shortcuts|Same 11 shortcuts, different order, 2 skip-edge IDs swapped|Same as 0.8.1|`BridgePathFinder` map order|Keep the original. Only internal IDs changed|
+|5|`RestrictionSetterTest.artificialEdgeSnapping_twoVirtualNodes`: virtual node IDs|8/7/9|9/7/8|8/7/9|`QueryOverlayBuilder` map order|Keep the original. Only internal IDs changed|
 |6|P2 route `foot-station-port-ch` (#21): turn instructions|18|17|18|CH neighbour order picks the other of 2 equal footpaths|Keep 18. Same distance (719.466 m), time, weight and 50 points|
 
 **Conclusion:** none of the 6 changes was a wrong route. Each one came from the new hash map loop order in HPPC 0.13.0. With P3's fix all 6 go back to their original values, so no expected value in the tests had to change.
