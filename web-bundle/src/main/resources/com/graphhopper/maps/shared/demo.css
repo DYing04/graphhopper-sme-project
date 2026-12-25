@@ -58,7 +58,8 @@
     position: absolute;
     top: 12px;
     left: 12px;
-    z-index: 10;
+    /* above every Leaflet layer and control (Leaflet uses z-index up to 1000) and above mapbox-gl */
+    z-index: 1001;
     box-sizing: border-box;
     width: var(--gh-panel-width);
     max-height: calc(100% - 24px);
