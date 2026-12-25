@@ -1,16 +1,40 @@
-body {
+/* The panel, inputs and messages come from ../shared/demo.css. */
+
+html, body {
+    height: 100%;
+    margin: 0;
 }
 
-#main {
-    margin: auto; 
-    width: 800px;
+/* The map fills the whole window, on a laptop and on a phone. */
+#map-matching-map {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    /* keep the map's own layers (tiles, lines, buttons) below the panel */
+    z-index: 0;
 }
 
-#map-matching-error {
-    color: red;
-    font-weight: bold;
+#logo img {
+    display: block;
+    height: 28px;
+    margin-bottom: 8px;
 }
 
-#map-matching-response {    
-    font-weight: bold;
+.mm-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* On a phone the panel covers the bottom half; keep the scale and the map credits above it. */
+@media (max-width: 700px) {
+    .leaflet-bottom {
+        bottom: 50%;
+    }
+
+    #logo {
+        display: none;
+    }
 }
