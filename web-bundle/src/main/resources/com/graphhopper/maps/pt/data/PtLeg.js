@@ -50,7 +50,8 @@ export default class PtLeg extends Leg {
 
   initializeDistance(apiLeg) {
     //The first stop is where passengers enter thus n - 1 stops to go on this leg
-    return apiLeg.stops.length - 1 + " Stops";
+    const stops = apiLeg.stops.length - 1;
+    return stops + (stops === 1 ? " stop" : " stops");
   }
 
   _calculateDelay(actual, planned) {

@@ -21,11 +21,20 @@ import Map from "./map/Map.js";
 import {CreateQuery, ParseQuery, TimeOption} from "../data/Query.js";
 import Path from "../data/Path.js";
 
+// Turns a GraphHopper error into a sentence a user understands.
+const describeError = error => {
+    const message = (error && error.message) || "";
+    if (/cannot find point|out of bounds/i.test(message))
+        return "No road was found near one of your points. Pick a point closer to a road, inside the area this server has map data for.";
+    return "Could not plan the trip. " + message;
+};
+
 export default class App extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
             info: null,
+            infoError: null,
             from: null,
             to: null,
             departureDateTime: new moment(),
@@ -44,17 +53,24 @@ export default class App extends React.Component {
             }
         };
         ParseQuery(this.state, new URL(window.location).searchParams);
+        // when the next search ends, scroll the panel to its result (on a phone it is below the form)
+        this._scrollToResult = true;
+        this.resultRef = React.createRef();
     }
 
     componentDidMount() {
-        window.fetch("/info")
-            .then(response => response.ok ? response.json() : Promise.reject(response.statusText))
+        GHDemo.fetchJson("/info")
             .then(info => this.setState({info: info}))
-            .catch(error => console.log("Error in Webrequest. Code: " + error));
+            .catch(error => this.setState({infoError: error.message}));
+    }
+
+    // The server only offers the "pt" profile when it was started with timetable (GTFS) data.
+    _hasTimetable() {
+        return this.state.info.profiles.some(profile => profile.name === "pt");
     }
 
     componentDidUpdate(prevProps, prevState) {
-        if (this.state.info !== null) { // Maybe better: Create a wrapper component that only renders this one when info is ready
+        if (this.state.info !== null && this._hasTimetable()) { // Maybe better: Create a wrapper component that only renders this one when info is ready
             if (this.state.from !== null && this.state.to !== null) { // The only ways our state would not correspond to a valid query
                 let query = CreateQuery(new URL("/route", window.location), this.state);
                 let appQuery = CreateQuery(window.location, this.state);
@@ -68,13 +84,14 @@ export default class App extends React.Component {
                             isFetching: true
                         }
                     });
-                    window.fetch(query)
-                        .then(response => response.ok ? response.json() : Promise.reject())
+                    // By the time a reply or an error arrives, the user may have asked for something else
+                    const isOutdated = state => state.routes.query !== query;
+                    GHDemo.fetchJson(query)
                         .then(ghResponse => {
+                            console.log(ghResponse);
+                            const paths = ghResponse.paths.map(path => new Path(path));
                             this.setState(prevState => {
-                                if (CreateQuery(new URL("/route", window.location), prevState) !== query) return {}; // This reply is not what we want to know anymore
-                                console.log(ghResponse);
-                                const paths = ghResponse.paths.map(path => new Path(path));
+                                if (isOutdated(prevState)) return null;
                                 const selectedPath = this._selectPathOnReceive(paths);
                                 return {
                                     routes: {
@@ -87,19 +104,97 @@ export default class App extends React.Component {
                                 };
                             });
                         })
-                        .catch(() => this.setState({
+                        .catch(error => this.setState(prevState => isOutdated(prevState) ? null : {
                             routes: {
                                 query: query,
                                 isFetching: false,
-                                isLastQuerySuccess: false
+                                isLastQuerySuccess: false,
+                                error: describeError(error)
                             }
                         }));
                     window.history.replaceState({
                         name: "last state"
                     }, "", appQuery);
                 }
+            } else if (this.state.routes.query !== null) {
+                // A point was cleared, so the old trips no longer answer the question.
+                this.setState({
+                    routes: {
+                        query: null,
+                        isFetching: false
+                    }
+                });
             }
         }
+        const status = this._getStatus();
+        if (this._scrollToResult && status.kind && status.kind !== "loading") {
+            this._scrollToResult = false;
+            this.resultRef.current.scrollIntoView();
+        }
+    }
+
+    // What the status line says: {kind: "loading" | "error" | "info" | "", text}
+    _getStatus() {
+        const {info, infoError, routes} = this.state;
+        if (infoError !== null) return {
+            kind: "error",
+            text: "Could not load the map data from the server. " + infoError
+        };
+        if (info === null) return {
+            kind: "loading",
+            text: "Loading the map\u2026"
+        };
+        if (!this._hasTimetable()) return {
+            kind: "error",
+            text: "This server has no timetable data, so it cannot plan public transport trips. "
+                + "Whoever runs the server can add it with the gtfs.file setting."
+        };
+        if (routes.isFetching) return {
+            kind: "loading",
+            text: "Looking for trips\u2026"
+        };
+        if (routes.error) return {
+            kind: "error",
+            text: routes.error
+        };
+        if (!routes.paths) return {
+            kind: "",
+            text: ""
+        };
+        if (routes.paths.length === 0) return {
+            kind: "error",
+            text: "No trips found for this date and time. The timetable may not cover this date, so try another one. "
+                + "You can also allow a longer walk under More options."
+        };
+        if (routes.paths.every(path => path.isWalkOnly)) return {
+            kind: "info",
+            text: "Only a walking trip was found. If you expected a bus or train, try another date or time, "
+                + "because the timetable may not cover this one."
+        };
+        return {
+            kind: "info",
+            text: routes.paths.length === 1 ? "1 trip found." : routes.paths.length + " trips found."
+        };
+    }
+
+    _onSearchSubmit() {
+        this._scrollToResult = true;
+        if (this.state.from === null || this.state.to === null) {
+            this.setState({
+                routes: {
+                    query: null,
+                    isFetching: false,
+                    error: "Enter both points as latitude, longitude, for example 36.9157, -116.7517. Or click the map."
+                }
+            });
+        } else {
+            this.forceUpdate(); // the search may have run already, then only scroll to its result
+        }
+    }
+
+    _onMapChange(change) {
+        this._scrollToResult = true;
+        this.setState(change);
     }
 
     _selectPathOnReceive(paths) {
@@ -114,25 +209,30 @@ export default class App extends React.Component {
     }
 
     render() {
-        if (this.state.info === null) return null;
-        else return React.createElement("div", {
+        const status = this._getStatus();
+        return React.createElement("div", {
             className: "appWrapper"
-        }, React.createElement("div", {
-            className: "sidebar"
+        }, React.createElement("main", {
+            className: "gh-panel"
         }, React.createElement(Sidebar, {
+            status: status,
+            resultRef: this.resultRef,
             routes: this.state.routes,
             search: this.state,
             onSearchChange: e => this.setState(e),
+            onSearchSubmit: () => this._onSearchSubmit(),
             onSelectIndex: i => this.setState(prevState => ({routes: this._selectRoute(prevState.routes, i)}))
         })), React.createElement("div", {
-            className: "map"
-        }, React.createElement(Map, {
+            className: "map",
+            role: "region",
+            "aria-label": "Map. Click it to set the start point and the destination, or drag the markers."
+        }, this.state.info !== null ? React.createElement(Map, {
             info: this.state.info,
             routes: this.state.routes,
             from: this.state.from,
             to: this.state.to,
-            onSubmit: e => this.setState(e)
-        })));
+            onSubmit: e => this._onMapChange(e)
+        }) : null));
     }
 
     _selectRoute(oldState, newSelectedRouteIndex) {

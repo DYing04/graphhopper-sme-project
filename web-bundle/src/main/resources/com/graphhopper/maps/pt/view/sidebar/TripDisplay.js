@@ -44,26 +44,29 @@ const Trip = ({
                 index,
                 onSelectIndex
               }) => {
-  return React.createElement("div", null, trip.isSelected ? React.createElement("div", null, React.createElement(TripHeader, {
-    trip: trip
-  }), React.createElement(TripDetails, {
-    trip: trip
-  })) : React.createElement("button", {
+  // the header stays a button when selected, otherwise a keyboard user would lose the focus
+  return React.createElement("div", null, React.createElement("button", {
     className: "tripToggle",
+    "aria-expanded": trip.isSelected,
     onClick: e => onSelectIndex(index)
   }, React.createElement(TripHeader, {
     trip: trip
-  })));
+  })), trip.isSelected ? React.createElement(TripDetails, {
+    trip: trip
+  }) : null);
 };
 
 const TripHeader = ({
                       trip
                     }) => {
+  const details = [trip.isWalkOnly ? "Walking only" : "Transfers: " + trip.transfers];
+  // the server sends the amount with "\u00a4", the sign for an unknown currency
+  if (trip.fare) details.push("Fare: " + trip.fare.replace("\u00a4", "").trim());
   return React.createElement("div", {
     className: "tripHeader"
   }, React.createElement("div", {
     className: trip.isPossible ? "tripTime" : "tripTimeImpossible"
-  }, React.createElement("span", null, moment(trip.departureTime).format("HH:mm"), " \u2013", " ", moment(trip.arrivalTime).format("HH:mm")), React.createElement("span", null, trip.durationInMinutes, " min")), React.createElement(SecondaryText, null, "Transfers: ", trip.transfers, " \u2013 ", trip.fare, " "));
+  }, React.createElement("span", null, moment(trip.departureTime).format("HH:mm"), " \u2013", " ", moment(trip.arrivalTime).format("HH:mm")), React.createElement("span", null, trip.durationInMinutes, " min")), React.createElement(SecondaryText, null, details.join(" \u2013 ")));
 };
 
 const TripDetails = ({

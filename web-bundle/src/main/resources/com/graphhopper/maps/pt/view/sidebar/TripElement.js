@@ -85,6 +85,8 @@ const Turn = ({
 
 const LegDescription = ({
                           icon,
+                          iconText,
+                          isExpanded,
                           onClick,
                           children
                         }) => {
@@ -92,12 +94,13 @@ const LegDescription = ({
     decorationType: TripElementDecorationType.NONE
   }, React.createElement("img", {
     src: icon,
-    alt: "",
+    alt: iconText,
     className: "legDescriptionIcon"
   }), React.createElement("div", {
     className: "legRowDescription"
   }, React.createElement("button", {
     onClick: e => onClick(),
+    "aria-expanded": isExpanded,
     className: "tripDescriptionButton"
   }, children)));
 };

@@ -1,31 +1,51 @@
+/* The panel, inputs, buttons and messages come from ../shared/demo.css. */
+
+:root {
+  --gh-panel-width: 360px; /* wider than on the other pages, for the trip details */
+  --pt-ride: #015eaf;
+  --pt-early: #417900;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pt-ride: #5b9cff;
+    --pt-early: #8fce4a;
+  }
+}
+
 html,
-body {
-  height: 100%;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-#root {
-  height: 100%;
-}
-
+body,
+#root,
 .appWrapper {
-  display: flex;
-  flex-direction: row;
-  align-content: stretch;
   height: 100%;
-}
-
-.sidebar {
-  height: 100%;
-  flex: 1;
-  max-width: 30rem;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-  z-index: 500;
+  margin: 0;
 }
 
 .map {
-  height: 100%;
-  flex: 2;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/* On a phone the map gets the top half and the panel the bottom half. */
+@media (max-width: 700px) {
+  .map {
+    bottom: calc(50% - var(--gh-radius)); /* a bit more, to fill the round corners of the panel */
+  }
+
+  .map .mapboxgl-ctrl-bottom-left,
+  .map .mapboxgl-ctrl-bottom-right {
+    bottom: var(--gh-radius);
+  }
+
+  .gh-panel {
+    height: 50%;
+  }
+
+  .gh-panel .gh-input,
+  .gh-panel .gh-select {
+    font-size: 16px; /* an iPhone zooms the page in when the text of an input is smaller */
+  }
 }
