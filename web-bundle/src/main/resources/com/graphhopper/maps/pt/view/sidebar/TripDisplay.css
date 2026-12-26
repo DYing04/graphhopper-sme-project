@@ -1,14 +1,10 @@
-.tripDisplay {
-  overflow-y: auto;
-  flex: 1;
-}
-
 .tripDisplay > * {
-  border-top: 1px solid #e6e6e6;
+  border-top: 1px solid var(--gh-border);
 }
 
 .tripToggle {
   background-color: transparent;
+  color: inherit;
   width: 100%;
   border: none;
   font-family: inherit;
@@ -21,19 +17,25 @@
 }
 
 .tripToggle:hover {
-  background-color: #e6e6e6;
+  background-color: var(--gh-surface);
 }
 
 .tripToggle:active {
-  background-color: #e6e6e6;
+  background-color: var(--gh-surface);
+}
+
+.tripToggle:focus-visible,
+.tripDescriptionButton:focus-visible {
+  outline: 3px solid var(--gh-focus);
+  outline-offset: -3px;
 }
 
 .tripHeader {
-  margin: 1rem;
+  margin: 0.75rem 0;
 }
 
 .tripDetails {
-  margin: 1rem;
+  margin-bottom: 1rem;
 }
 
 .tripTime {
