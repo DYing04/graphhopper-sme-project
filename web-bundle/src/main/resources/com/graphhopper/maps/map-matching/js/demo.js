@@ -95,7 +95,13 @@ function setup(map, mmClient) {
         return 'The track could not be matched. ' + message;
     }
 
-    function setBusy(busy) {
+    // true while the server is matching; the inputs are locked so a second match cannot start
+    // and leave two routes on the map or a message for the wrong vehicle
+    var busy = false;
+
+    function setBusy(value) {
+        busy = value;
+        vehicleSelect.disabled = busy;
         sampleButton.disabled = busy;
         matchButton.disabled = busy;
         fileInput.disabled = busy;
@@ -121,6 +127,8 @@ function setup(map, mmClient) {
     }
 
     function match() {
+        if (busy)
+            return;
         if (!currentGpx) {
             status('showError', 'Choose a GPX file or press Try a sample track first.');
             return;
