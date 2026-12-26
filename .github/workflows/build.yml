@@ -36,6 +36,40 @@ jobs:
           JAVA_TOOL_OPTIONS: ${{ matrix.java-version == '28-ea' && '-Djdk.reflect.allowNonSerializableConstruction=true' || '' }}
         run: mvn -B clean verify
 
+      - name: Set up Node.js for the route report
+        if: ${{ !cancelled() && matrix.java-version == 25 && hashFiles('core/target/results.json') != '' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Generate route report page
+        if: ${{ !cancelled() && matrix.java-version == 25 && hashFiles('core/target/results.json') != '' }}
+        env:
+          CANDIDATE: ${{ github.head_ref || github.ref_name }}
+        run: node tools/route-report/generate.mjs core/target/results.json core/target/route-report.html "v0-baseline" "$CANDIDATE"
+
+      - name: Route summary on the PR check page
+        if: ${{ !cancelled() && matrix.java-version == 25 }}
+        run: |
+          f=core/target/results.json
+          echo "### Route check" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$f" ]; then
+            jq -r '"Checked: \(.checked) | Same: \(.same) | Changed: \(.changed)"' "$f" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No results.json was written." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload route report and results
+        if: ${{ !cancelled() && matrix.java-version == 25 }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: route-report
+          path: |
+            core/target/results.json
+            core/target/route-report.html
+          if-no-files-found: warn
+
       - name: Checkstyle
         run: mvn -B checkstyle:check
   security-scan:
