@@ -6,7 +6,6 @@ var iconObject = L.icon({
 });
 
 $(document).ready(function (e) {
-    jQuery.support.cors = true;
 
     var mmMap = createMap('map-matching-map');
     var mmClient = new GraphHopperMapMatching(/*{host: "https://graphhopper.com/api/1/", key: ""}*/);
@@ -165,7 +164,8 @@ function createMap(divId) {
         attribution: osmAttr
     });
 
-    var map = L.map(divId, {layers: [omniscale]});
+    // OpenStreetMap is the default because the Omniscale API key is no longer valid
+    var map = L.map(divId, {layers: [osm]});
     L.control.layers({"Omniscale": omniscale,
         "OpenStreetMap": osm, }).addTo(map);
     L.control.scale().addTo(map);

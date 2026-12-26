@@ -47,7 +47,8 @@ const Logo = () => {
   return React.createElement("div", {
     className: "logo"
   }, React.createElement("img", {
-    src: "view/img/logo.png"
+    src: "view/img/logo.png",
+    alt: "GraphHopper Maps"
   }));
 };
 
