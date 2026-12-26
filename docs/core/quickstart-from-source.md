@@ -4,13 +4,13 @@
 
 For a simpler start consider the pre-built jar and the general [installation documentation](../../README.md)
 
-To build the GraphHopper jar from the Java sources you need to install `git` and [a recent JDK](https://adoptium.net).
+To build the GraphHopper jar from the Java sources you need to install `git` and [JDK 25 or newer](https://adoptium.net).
 
 Now create the jar from sources via:
 
 ```bash
 # now get the source code and create the jar in web/target
-git clone git://github.com/graphhopper/graphhopper.git
+git clone https://github.com/graphhopper/graphhopper.git
 cd graphhopper
 git checkout master # if you prefer a less moving branch you can use e.g. 7.x
 mvn clean install -DskipTests
@@ -18,13 +18,13 @@ mvn clean install -DskipTests
 wget http://download.geofabrik.de/europe/germany/berlin-latest.osm.pbf
 java -Ddw.graphhopper.datareader.file=berlin-latest.osm.pbf -jar web/target/graphhopper-web-*.jar server config-example.yml
 # This does the following things:
-# - it creates routable files for graphhopper in the folder graph-data (see the config.yml)
-# - it creates data for a special routing algorithm to improve query speed. (this and the previous step is skipped, if the graph-data folder is already present)
+# - it creates routable files for graphhopper in the folder graph-cache (see the config.yml)
+# - it creates data for a special routing algorithm to improve query speed. (this and the previous step is skipped, if the graph-cache folder is already present)
 # - it starts the web service to service the UI and endpoints like /route
 # After 'Server - Started' appears go to http://localhost:8989/ and you should see something similar to GraphHopper Maps: https://graphhopper.com/maps/
 ```
 
-To use a different geographical area make sure you use a different folder instead of graph-data or remove this
+To use a different geographical area make sure you use a different folder instead of graph-cache or remove this
 and download the appropriate PBF file.
 
 For larger maps you need to add some parameters to the JVM: `java -Xmx10g -Xms10g ...`.
@@ -93,5 +93,5 @@ The mvn command will download one of its releases.
 
 You can use Graphhopper on the Desktop with the help of mapsforge too. No example code is given yet.
 
-For smallish graph (e.g. size of Berlin) use a RAMDataAccess driven GraphStorage (loads all into memory).
+For smallish graph (e.g. size of Berlin) use a RAMDataAccess driven BaseGraph (loads all into memory).
 For larger ones use the ContractionHierarchies preparation class and MMapDataAccess to avoid OutOfMemoryErrors if you have only few RAM. 

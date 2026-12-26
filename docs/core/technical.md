@@ -15,7 +15,7 @@ but requires more RAM for the import.
 
 ### 2. The Graph
 
-To process algorithms you need a _Graph_. At the moment there is one main implementation GraphHopperStorage 
+To process algorithms you need a _Graph_. At the moment there is one main implementation BaseGraph 
 which can be used:
 
   * in-memory with a safe/flush option (RAMDataAccess) and 
@@ -26,7 +26,7 @@ The interface _Graph_ is developed in the sense that the implementation can be a
 This design could be used to have an array-like structure in the underlying DataAccess implementation like 
 it is currently the case.
 
-The data layout for the DataAccess objects in GraphHopperStorage called 'nodes' and 'edges' is the following:
+The data layout for the DataAccess objects in BaseGraph called 'nodes' and 'edges' is the following:
 
 ![storage layout](./images/wiki-graph.png)
 
@@ -51,14 +51,14 @@ algorithms you need a _Graph_.
 
 An algorithm needs the path extraction: from the shortest-path-tree one needs to determine the route 
 (list of edges) including the distance and time. Afterwards from this list the exact point (latitude,longitude) 
-can be determined. For bidirectional algorithms this is a bit more complicated and done in PathBidirRef. 
+can be determined. For bidirectional algorithms this is a bit more complicated and done in DefaultBidirPathExtractor. 
 For [_Contraction Hierarchies_](http://ad-wiki.informatik.uni-freiburg.de/teaching/EfficientRoutePlanningSS2012)
 we use the _RoutingCHGraph_ which additionally holds shortcuts. While path extraction we need to identify those
-shortcuts and get the edges recursively, this is done in Path4CH.
+shortcuts and get the edges recursively, this is done in NodeBasedCHBidirPathExtractor and EdgeBasedCHBidirPathExtractor.
 
 ## 3.1 Base Graph
 
-In order to traverse the _CHGraph_ like a normal _Graph_ one needs to hide the shortcuts, which
+In order to traverse the _RoutingCHGraph_ like a normal _Graph_ one needs to hide the shortcuts, which
 is done automatically for you if you call graph.getBaseGraph(). This is necessary in a 
 _LocationIndex_ and in the _Path_ class in order to identify how many streets leave a junction
 or similar. See issue [#116](https://github.com/graphhopper/graphhopper/issues/116) for more information.
