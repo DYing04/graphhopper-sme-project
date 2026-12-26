@@ -41,7 +41,7 @@
     .key { font-size:1.2rem; font-weight:bold; margin-right:.35rem; }
     .table-wrap { overflow:auto; margin-top:.7rem; }
     .table-wrap:focus-visible { outline:2px solid var(--pine); outline-offset:2px; }
-    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; overflow-wrap:normal; }
     th, td { padding:.5rem .55rem; text-align:left; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
     main { padding-bottom:2rem; }
     @media (max-width:540px) { .maps { grid-template-columns:1fr; } th,td { padding:.45rem .3rem; } }
@@ -104,6 +104,13 @@
                 lat !== after.points[i][0] || lon !== after.points[i][1])) parts.push('line');
             if (before.distanceMeters !== after.distanceMeters) parts.push('distance');
             if (before.timeMs !== after.timeMs) parts.push('time');
+            const choice = index === 0 ? route.name : route.name + ' (choice ' + (index + 1) + ')';
+            const instructionChange = route.changes.find(change => change.startsWith(choice + ': instructions changed'));
+            if (instructionChange) {
+                const counts = instructionChange.match(/\((\d+) -> (\d+) instructions\)$/);
+                const countChange = counts && counts[1] !== counts[2] ? ' (' + counts[1] + ' → ' + counts[2] + ')' : '';
+                parts.push('turn instructions' + countChange);
+            }
             const description = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(parts);
             return parts.length ? [name + ' route ' + description + ' changed'] : [];
         });
