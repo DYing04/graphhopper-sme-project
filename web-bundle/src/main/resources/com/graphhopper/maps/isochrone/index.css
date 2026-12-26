@@ -16,6 +16,13 @@
  *  limitations under the License.
  */
 
+/* The panel, inputs and messages come from ../shared/demo.css. */
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
 #map {
     position: absolute;
     top: 0;
@@ -24,29 +31,15 @@
     left: 0;
 }
 
-#layer-menu {
-    position: absolute;
-    background: #fff;
-    padding: 10px;
+/* Vue fills the panel in when it starts; hide the raw template until then. */
+[v-cloak] {
+    display: none;
 }
 
-#mvt-menu {
-    position: absolute;
-    left: 200px;
-    background: #fff;
-    padding: 10px;
-}
-
-#iso-menu {
-    position: absolute;
-    left: 400px;
-    background: #fff;
-    padding: 10px;
-}
-
-#hint {
-    position: absolute;
-    bottom: 30px;
-    background: #fff;
-    padding: 10px;
+/* On a phone the panel covers the bottom half; keep the map controls above it. */
+@media (max-width: 700px) {
+    .mapboxgl-ctrl-bottom-left,
+    .mapboxgl-ctrl-bottom-right {
+        bottom: 50%;
+    }
 }

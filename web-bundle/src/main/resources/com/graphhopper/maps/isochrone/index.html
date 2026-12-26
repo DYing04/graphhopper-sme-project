@@ -21,45 +21,76 @@
 
 <head>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Isochrone - GraphHopper</title>
 
     <script src='/webjars/mapbox-gl/1.13.0/dist/mapbox-gl.js'></script>
     <link href='/webjars/mapbox-gl/1.13.0/dist/mapbox-gl.css' rel='stylesheet'/>
     <script src="/webjars/papaparse/5.2.0/papaparse.min.js"></script>
     <script src="/webjars/vue/2.6.12/vue.min.js"></script>
 
+    <link rel='stylesheet' href='../shared/demo.css'>
     <link rel='stylesheet' href='index.css'>
 </head>
 
 <body>
-<div id='map'></div>
-<div id='menu'>
-    <div id='layer-menu'>
-        <input id='vector' type='radio' name='layer-toggle' value='vector' v-model='layer' v-on:click='changeLayer'>
-        <label for='vector'>vector</label>
-        <input id='raster' type='radio' name='layer-toggle' value='raster' v-model='layer' v-on:click='changeLayer'>
-        <label for='raster'>raster</label>
-    </div>
-    <div id='mvt-menu'>
-        <input id='show-graph' type='checkbox' v-model='showGraph' v-on:click='toggleGHMvt'>
-        <label for='show-graph'> show GH graph</label>
-    </div>
-    <div id='iso-menu'>
-        <select id='isochrone-profile' type='text' v-model='isochroneProfile' @change='updateIsochrone'>
+<div id='map' role='region' aria-label='Map. Click a point to calculate the area you can reach from it.'></div>
+<div class='gh-panel'>
+<!-- Vue controls only the form; the status line below stays outside it so demo.js can update it -->
+<form id='menu' v-cloak novalidate aria-labelledby='iso-title' @submit.prevent='updateIsochrone'>
+    <h1 id='iso-title' class='gh-title'>Isochrone</h1>
+    <p class='gh-hint'>Shows how far you can travel in a set time. Click the map, or type a location and press Show area.</p>
+
+    <div class='gh-field'>
+        <label class='gh-label' for='isochrone-profile'>Vehicle</label>
+        <select id='isochrone-profile' class='gh-select' v-model='isochroneProfile' @change='updateIfPoint'>
             <option v-for='profile in isochroneProfiles' v-bind:value='profile'>
                 {{ profile }}
             </option>
         </select>
-        <input id='isochrone-point' type='text' v-model='isochronePoint' @keyup.enter='updateIsochrone'>
-        <input id='isochrone-radius' type='number' v-model='isochroneRadius' @change='updateIsochrone'>
-        <label for='isochrone-radius'> iso radius (s)</label>
-        <input id='show-spt' type='checkbox' v-model='showSpt' @change='updateIsochrone'>
-        <label for='show-spt'>show SPT</label>
     </div>
+
+    <div class='gh-field'>
+        <label class='gh-label' for='isochrone-point'>Start point (latitude, longitude)</label>
+        <input id='isochrone-point' class='gh-input' type='text' inputmode='decimal' autocomplete='off'
+               placeholder='for example 43.7384, 7.4246' v-model='isochronePoint'>
+    </div>
+
+    <div class='gh-field'>
+        <label class='gh-label' for='isochrone-minutes'>Travel time (minutes)</label>
+        <input id='isochrone-minutes' class='gh-input' type='number' inputmode='numeric' min='1' step='1'
+               v-model='isochroneMinutes' @change='updateIfPoint'>
+    </div>
+
+    <fieldset class='gh-group'>
+        <legend>Show on the map</legend>
+        <label class='gh-check'>
+            <input id='show-spt' type='checkbox' v-model='showSpt' @change='updateIfPoint'>
+            Every road reached (SPT) instead of the outline
+        </label>
+        <label class='gh-check'>
+            <input id='show-graph' type='checkbox' v-model='showGraph' @change='toggleGHMvt'>
+            GraphHopper road network
+        </label>
+    </fieldset>
+
+    <fieldset class='gh-group'>
+        <legend>Map style</legend>
+        <label class='gh-check'>
+            <input id='raster' type='radio' name='layer-toggle' value='raster' v-model='layer' @change='changeLayer'>
+            Raster (OpenStreetMap)
+        </label>
+        <label class='gh-check'>
+            <input id='vector' type='radio' name='layer-toggle' value='vector' v-model='layer' @change='changeLayer'>
+            Vector (needs a MapTiler key)
+        </label>
+    </fieldset>
+
+    <button type='submit' class='gh-button gh-button--primary' :disabled='loading'>Show area</button>
+</form>
+<div id='status' class='gh-status' role='status'></div>
 </div>
-<div id='hint'>
-    <p>Click map to calculate isochrone</p>
-</div>
+<script src='../shared/demo.js'></script>
 <script src='index.js'></script>
 </body>
 
