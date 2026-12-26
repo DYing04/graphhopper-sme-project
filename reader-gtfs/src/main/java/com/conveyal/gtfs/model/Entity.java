@@ -279,7 +279,7 @@ public abstract class Entity implements Serializable, Cloneable {
             }
             // skip any byte order mark that may be present. Files must be UTF-8,
             // but the GTFS spec says that "files that include the UTF byte order mark are acceptable"
-            InputStream bis = new BOMInputStream(zis);
+            InputStream bis = BOMInputStream.builder().setInputStream(zis).get();
             CsvReader reader = new CsvReader(bis, ',', Charset.forName("UTF8"));
             this.reader = reader;
             reader.readHeaders();
