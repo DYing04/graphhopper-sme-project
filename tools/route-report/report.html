@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing regression report</title>
+<style>
+    :root { color-scheme: light; --ink:#142a25; --muted:#40564e; --paper:#f5f5ec; --line:#cbd4c7; --pine:#142f28; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.45 "Trebuchet MS", sans-serif; }
+    header { background:var(--pine); color:#f5f5ec; padding:2.7rem 0 2.4rem; border-bottom:5px solid #dfb772; }
+    .wrap { width:min(1060px, calc(100% - 2rem)); margin-inline:auto; }
+    h1, h2 { font-family:Georgia, serif; line-height:1.07; }
+    h1 { font-size:clamp(2.05rem, 6vw, 4rem); margin:0 0 .65rem; font-weight:normal; }
+    h2 { font-size:2rem; margin:0; font-weight:normal; }
+    p { margin:.6rem 0; }
+    header p { color:#dce6d7; }
+    #sample { display:inline-block; margin:0 0 .85rem; padding:.22rem .55rem; background:#f4dfb5; color:#523717; font-weight:bold; font-size:.875rem; }
+    #sample[hidden] { display:none; }
+    dl { display:grid; grid-template-columns:repeat(3, 1fr); margin:1.65rem 0 2.2rem; border-block:1px solid var(--line); }
+    dl div { padding:.8rem min(3vw, 1.25rem); }
+    dl div + div { border-left:1px solid var(--line); }
+    dt { font-size:.9rem; color:var(--muted); }
+    dd { margin:0; font:2rem Georgia, serif; }
+    .toolbar { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.8rem; }
+    .hint { color:var(--muted); font-size:.875rem; }
+    article { background:#fffefa; border:1px solid var(--line); border-radius:8px; padding:1.05rem; margin:.85rem 0; overflow-wrap:anywhere; }
+    .changed { border-left:4px solid #a3541d; }
+    h3 { font-size:1.15rem; margin:0; }
+    .tag { font-size:.85rem; font-weight:bold; color:var(--muted); }
+    .changed .tag { color:#823b16; }
+    details { margin:.55rem 0; font-size:.9rem; }
+    summary { cursor:pointer; width:fit-content; }
+    details ul { margin:.35rem 0; padding-left:1.4rem; }
+    .maps { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.8rem; margin-top:.8rem; }
+    figure { margin:0; border:1px solid var(--line); border-radius:5px; overflow:hidden; }
+    figcaption { padding:.45rem .7rem; font-weight:bold; }
+    .map-choices { display:block; font-size:.8rem; font-weight:normal; color:var(--muted); }
+    canvas { display:block; width:100%; height:auto; background:#e8eee4; }
+    .legend { display:flex; flex-wrap:wrap; gap:.4rem 1rem; padding:0; list-style:none; margin:.55rem 0; font-size:.875rem; }
+    .key { font-size:1.2rem; font-weight:bold; margin-right:.35rem; }
+    .table-wrap { overflow:auto; margin-top:.7rem; }
+    .table-wrap:focus-visible { outline:2px solid var(--pine); outline-offset:2px; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { padding:.5rem .55rem; text-align:left; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+    main { padding-bottom:2rem; }
+    @media (max-width:540px) { .maps { grid-template-columns:1fr; } th,td { padding:.45rem .3rem; } }
+</style>
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <p id="sample" hidden>Illustrative sample data</p>
+        <h1>Routing regression report</h1>
+        <p id="versions"></p>
+    </div>
+</header>
+<main class="wrap">
+    <dl aria-label="Results summary">
+        <div><dt>Routes checked</dt><dd id="total"></dd></div>
+        <div><dt>Same</dt><dd id="same"></dd></div>
+        <div><dt>Changed</dt><dd id="changed"></dd></div>
+    </dl>
+    <div class="toolbar"><h2>Route results</h2><label><input id="changed-only" type="checkbox"> Show changed only</label></div>
+    <p class="hint">Changed routes appear first. Each map pair uses the same scale and shows route lines without street tiles.</p>
+    <p id="empty" role="status" hidden>No changed routes.</p>
+    <section id="routes" aria-label="Route comparisons"></section>
+</main>
+<noscript><p>Enable JavaScript to view the embedded route results.</p></noscript>
+<script type="application/json" id="results"><!-- ROUTE_RESULTS --></script>
+<script>
+    const results = JSON.parse(document.getElementById('results').textContent);
+    const names = ['Best', 'Second', 'Third'];
+    const styles = [
+        { color: '#075747', dash: [], key: '━' },
+        { color: '#95430f', dash: [12, 7], key: '– –' },
+        { color: '#334ba1', dash: [2, 6], key: '···' }
+    ];
+    const number = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
+    const delta = new Intl.NumberFormat('en', { maximumFractionDigits: 3, signDisplay: 'exceptZero' });
+
+    function add(parent, tag, content, className) {
+        const element = document.createElement(tag);
+        element.textContent = content;
+        if (className) element.className = className;
+        parent.append(element);
+        return element;
+    }
+
+    function difference(before, after, key, factor, unit) {
+        if (!before || !after) return '—';
+        return delta.format((after[key] - before[key]) / factor) + ' ' + unit;
+    }
+
+    function describe(route) {
+        const changes = names.flatMap((name, index) => {
+            const before = route.before[index];
+            const after = route.after[index];
+            if (before && !after) return [name + ' route is missing'];
+            if (!before && after) return [name + ' route was added'];
+            if (!before || !after) return [];
+            const parts = [];
+            if (before.points.length !== after.points.length || before.points.some(([lat, lon], i) =>
+                lat !== after.points[i][0] || lon !== after.points[i][1])) parts.push('line');
+            if (before.distanceMeters !== after.distanceMeters) parts.push('distance');
+            if (before.timeMs !== after.timeMs) parts.push('time');
+            const description = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(parts);
+            return parts.length ? [name + ' route ' + description + ' changed'] : [];
+        });
+        return changes.length ? changes.join('. ') + '.' : 'The routing test flagged a change. See the test details.';
+    }
+
+    function projection(route, width, height) {
+        let south = 90, north = -90, west = 180, east = -180;
+        for (const path of [...route.before, ...route.after]) {
+            if (!path) continue;
+            for (const [lat, lon] of path.points) {
+                south = Math.min(south, lat);
+                north = Math.max(north, lat);
+                west = Math.min(west, lon);
+                east = Math.max(east, lon);
+            }
+        }
+        const xFactor = Math.cos((north + south) / 2 * Math.PI / 180);
+        const scale = Math.min((width - 64) / Math.max((east - west) * xFactor, 0.000001),
+            (height - 64) / Math.max(north - south, 0.000001));
+        return ([lat, lon]) => [width / 2 + (lon - (east + west) / 2) * xFactor * scale,
+            height / 2 - (lat - (north + south) / 2) * scale];
+    }
+
+    function drawMap(parent, title, paths, project) {
+        const figure = add(parent, 'figure', '');
+        const caption = add(figure, 'figcaption', title);
+        const visible = names.filter((_, index) => paths[index]);
+        const description = visible.length ? visible.join(', ') + ' route choices shown' : 'No route choices available';
+        add(caption, 'span', description, 'map-choices');
+        const canvas = add(figure, 'canvas', '');
+        canvas.width = 600;
+        canvas.height = 320;
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', title + ': ' + description + (visible.length ? '. S marks the start and F marks the finish.' : ''));
+        const context = canvas.getContext('2d');
+        context.strokeStyle = '#cdd9cc';
+        context.lineWidth = 1;
+        context.beginPath();
+        for (let x = 20; x < canvas.width; x += 40) {
+            context.moveTo(x, 0);
+            context.lineTo(x, canvas.height);
+        }
+        for (let y = 20; y < canvas.height; y += 40) {
+            context.moveTo(0, y);
+            context.lineTo(canvas.width, y);
+        }
+        context.stroke();
+        if (!visible.length) {
+            context.fillStyle = '#40564e';
+            context.font = '20px sans-serif';
+            context.textAlign = 'center';
+            context.fillText(description, canvas.width / 2, canvas.height / 2);
+        }
+        paths.forEach((path, index) => {
+            if (!path) return;
+            const points = path.points.map(project);
+            context.strokeStyle = styles[index].color;
+            context.lineWidth = 5;
+            context.lineJoin = 'round';
+            context.lineCap = 'round';
+            context.setLineDash(styles[index].dash);
+            context.beginPath();
+            context.moveTo(...points[0]);
+            for (const point of points.slice(1)) context.lineTo(...point);
+            context.stroke();
+        });
+
+        const firstPath = paths.find(Boolean);
+        if (firstPath) {
+            const start = project(firstPath.points[0]);
+            const finish = project(firstPath.points[firstPath.points.length - 1]);
+            const sameLocation = Math.hypot(start[0] - finish[0], start[1] - finish[1]) < 26;
+            const markers = sameLocation ? [[start, 'S/F']] : [[start, 'S'], [finish, 'F']];
+            context.setLineDash([]);
+            context.font = 'bold 13px sans-serif';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            for (const [[x, y], label] of markers) {
+                context.beginPath();
+                context.arc(x, y, sameLocation ? 16 : 12, 0, 2 * Math.PI);
+                context.fillStyle = '#fffefa';
+                context.fill();
+                context.lineWidth = 2;
+                context.strokeStyle = '#142a25';
+                context.stroke();
+                context.fillStyle = '#142a25';
+                context.fillText(label, x, y);
+            }
+        }
+    }
+
+    function metrics(path) {
+        if (!path) return 'Missing';
+        return number.format(path.distanceMeters) + ' m / ' + number.format(path.timeMs / 1000) + ' s';
+    }
+
+    function renderRoute(parent, route) {
+        const card = add(parent, 'article', '', route.changed ? 'changed' : '');
+        card.id = 'route-' + route.name;
+        add(card, 'div', route.vehicle + ' · ' + (route.changed ? 'Changed' : 'Same'), 'tag');
+        add(card, 'h3', route.name);
+        if (route.changed) {
+            add(card, 'p', describe(route));
+            if (route.changes.length) {
+                const details = add(card, 'details', '');
+                add(details, 'summary', 'Route test details');
+                const changes = add(details, 'ul', '');
+                for (const change of route.changes) add(changes, 'li', change);
+            }
+            const maps = add(card, 'div', '', 'maps');
+            const project = projection(route, 600, 320);
+            drawMap(maps, 'Before', route.before, project);
+            drawMap(maps, 'After', route.after, project);
+            const legend = add(card, 'ul', '', 'legend');
+            names.forEach((name, index) => {
+                if (!route.before[index] && !route.after[index]) return;
+                const item = add(legend, 'li', '');
+                const key = add(item, 'span', styles[index].key, 'key');
+                key.style.color = styles[index].color;
+                key.setAttribute('aria-hidden', 'true');
+                item.append(name + ' route');
+            });
+            add(legend, 'li', 'S · Start / F · Finish');
+        }
+        const tableWrapper = add(card, 'div', '', 'table-wrap');
+        tableWrapper.tabIndex = 0;
+        tableWrapper.setAttribute('role', 'region');
+        tableWrapper.setAttribute('aria-label', 'Route metrics for ' + route.name);
+        const table = add(tableWrapper, 'table', '');
+        table.setAttribute('aria-label', 'Distance and time for ' + route.name);
+        const header = table.createTHead().insertRow();
+        for (const label of ['Choice', 'Before', 'After', 'Distance Δ', 'Time Δ']) {
+            add(header, 'th', label).scope = 'col';
+        }
+        const body = table.createTBody();
+        names.forEach((name, index) => {
+            const before = route.before[index];
+            const after = route.after[index];
+            if (!before && !after) return;
+            const row = body.insertRow();
+            add(row, 'th', name).scope = 'row';
+            for (const value of [metrics(before), metrics(after),
+                difference(before, after, 'distanceMeters', 1, 'm'),
+                difference(before, after, 'timeMs', 1000, 's')]) add(row, 'td', value);
+        });
+        return card;
+    }
+
+    const changedRoutes = results.routes.filter(route => route.changed);
+    const sameRoutes = results.routes.filter(route => !route.changed);
+    document.getElementById('sample').hidden = !results.sample;
+    document.getElementById('versions').textContent = results.baseline + ' → ' + results.candidate;
+    document.getElementById('total').textContent = results.routes.length;
+    document.getElementById('same').textContent = sameRoutes.length;
+    document.getElementById('changed').textContent = changedRoutes.length;
+    const list = document.getElementById('routes');
+    changedRoutes.forEach(route => renderRoute(list, route));
+    const sameCards = sameRoutes.map(route => renderRoute(list, route));
+    const filter = document.getElementById('changed-only');
+    function updateFilter() {
+        sameCards.forEach(card => { card.hidden = filter.checked; });
+        document.getElementById('empty').hidden = !filter.checked || changedRoutes.length > 0;
+    }
+    filter.addEventListener('change', updateFilter);
+    updateFilter();
+</script>
+</body>
+</html>
