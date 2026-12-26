@@ -7,7 +7,7 @@ a tag, a branch or a commit.
 python3 benchmark/p2/bench.py v0-baseline v1-modernised
 ```
 
-It needs Python 3.9 or newer (standard library only), git, tar, Maven and a Java 25 JDK. It does not switch
+It needs macOS or Linux (it uses `os.wait4` and `os.killpg`, which Windows does not have), Python 3.9 or newer (standard library only), git, tar, Maven and a Java 25 JDK. It does not switch
 the branch of the checkout and does not change any file in it. It only writes the results folder.
 
 Results go to `benchmark/p2/results/<date-time>/`:
