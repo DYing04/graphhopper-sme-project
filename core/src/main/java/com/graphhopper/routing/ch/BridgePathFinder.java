@@ -18,13 +18,13 @@
 
 package com.graphhopper.routing.ch;
 
-import com.carrotsearch.hppc.HashOrderMixing;
-import com.carrotsearch.hppc.IntObjectHashMap;
 import com.carrotsearch.hppc.IntObjectMap;
-import com.carrotsearch.hppc.IntObjectScatterMap;
+import com.graphhopper.coll.BaselineOrderIntObjectHashMap;
+import com.graphhopper.coll.GHIntObjectHashMap;
 
 import java.util.PriorityQueue;
 
+import static com.carrotsearch.hppc.Containers.DEFAULT_EXPECTED_ELEMENTS;
 import static com.graphhopper.util.EdgeIterator.NO_EDGE;
 
 /**
@@ -47,7 +47,7 @@ public class BridgePathFinder {
         outExplorer = graph.createOutEdgeExplorer();
         origOutExplorer = graph.createOutOrigEdgeExplorer();
         queue = new PriorityQueue<>();
-        map = new IntObjectScatterMap<>();
+        map = new GHIntObjectHashMap<>(DEFAULT_EXPECTED_ELEMENTS);
     }
 
     /**
@@ -59,7 +59,7 @@ public class BridgePathFinder {
     public IntObjectMap<BridePathEntry> find(int startInEdgeKey, int startNode, int centerNode) {
         queue.clear();
         map.clear();
-        IntObjectMap<BridePathEntry> result = new IntObjectHashMap<>(16, 0.5, HashOrderMixing.constant(123));
+        IntObjectMap<BridePathEntry> result = new BaselineOrderIntObjectHashMap<>(16, 0.5, 123);
         PrepareCHEntry startEntry = new PrepareCHEntry(NO_EDGE, startInEdgeKey, startInEdgeKey, startNode, 0, 0);
         map.put(startInEdgeKey, startEntry);
         queue.add(startEntry);

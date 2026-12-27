@@ -1,44 +1,59 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
     <head>
         <meta charset="utf-8"/>
-        <title>GraphHopper Map Matching Demo</title>
-        <script type="text/javascript" src="/webjars/jquery/2.2.3/jquery.min.js"></script>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>Map Matching - GraphHopper</title>
+        <link rel="icon" type="image/png" href="img/favicon.png"/>
         <script type="text/javascript" src='js/togeojson.js'></script>
-        
         <script type="text/javascript" src='js/GHUtil.js'></script>
 
-        <script src="/webjars/leaflet/1.5.1/leaflet.js"></script>
-        <link rel="stylesheet" href="/webjars/leaflet/1.5.1/leaflet.css" />
+        <script src="/webjars/leaflet/1.9.4/leaflet.js"></script>
+        <link rel="stylesheet" href="/webjars/leaflet/1.9.4/leaflet.css" />
 
+        <link rel="stylesheet" href="../shared/demo.css" />
         <link rel="stylesheet" href="css/style.css" />
 
-        <script type="text/javascript" src="js/demo.js?v=1"></script>
+        <script src="../shared/demo.js"></script>
+        <script type="text/javascript" src="js/demo.js?v=2"></script>
     </head>
-    <body>        
-        <div id="main">
-            <div id="logo" class="left">
-                <a href="https://graphhopper.com">
-                    <img src="img/header.png" alt="GraphHopper Logo"/>
+    <body>
+        <div id="map-matching-map" role="region"
+             aria-label="Map. The GPS track is drawn in black and the matched route in green."></div>
+
+        <div class="gh-panel">
+            <form id="matching-form" novalidate aria-labelledby="mm-title">
+                <a id="logo" href="https://graphhopper.com">
+                    <img src="img/header.png" alt="GraphHopper"/>
                 </a>
-            </div>                        
+                <h1 id="mm-title" class="gh-title">Map Matching</h1>
+                <p class="gh-hint">Snaps a GPS track to the roads. Your track is drawn in black and the matched
+                    route in green.</p>
 
-            <div id="map-matching" class="tab-content">
-
-                <div id="map-matching-response">
-
+                <div class="gh-field">
+                    <label class="gh-label" for="vehicle-input">Vehicle</label>
+                    <select id="vehicle-input" class="gh-select">
+                        <option value="car">car</option>
+                    </select>
                 </div>
-                <div id="map-matching-error">
+
+                <div class="gh-field">
+                    <label class="gh-label" for="accuracy-input">GPS accuracy (metres)</label>
+                    <input id="accuracy-input" class="gh-input" type="number" inputmode="numeric" min="1" step="1"
+                           value="20"/>
                 </div>
 
-                <div id="map-matching-map" style="cursor: default; height:600px; width: 800px;"></div>
-            </div>
-            <br/>
-            <br/>
-            Vehicles: <input type="text" value="car" id="vehicle-input"/>
-            <br/>
-            GPS accuracy: <input type="number" value="20" id="accuracy-input"/>
-            <br/>
-            <input type="file" id="matching-file-input" />
+                <div class="gh-field">
+                    <label class="gh-label" for="matching-file-input">GPX file</label>
+                    <input id="matching-file-input" class="gh-input" type="file" accept=".gpx,application/gpx+xml"/>
+                </div>
+
+                <div class="mm-buttons">
+                    <button id="sample-button" type="button" class="gh-button">Try a sample track</button>
+                    <button id="match-button" type="submit" class="gh-button gh-button--primary">Match track</button>
+                </div>
+            </form>
+            <div id="status" class="gh-status" role="status"></div>
         </div>
     </body>
 </html>
