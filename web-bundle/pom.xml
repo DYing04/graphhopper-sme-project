@@ -78,17 +78,17 @@
         <dependency>
             <groupId>org.webjars</groupId>
             <artifactId>leaflet</artifactId>
-            <version>1.5.1</version>
+            <version>1.9.4</version>
         </dependency>
         <dependency>
             <groupId>org.webjars</groupId>
             <artifactId>momentjs</artifactId>
-            <version>2.24.0</version>
+            <version>2.31.0</version>
         </dependency>
         <dependency>
             <groupId>org.webjars</groupId>
             <artifactId>jquery</artifactId>
-            <version>2.2.3</version>
+            <version>4.1.0</version>
         </dependency>
         <dependency>
             <groupId>org.webjars.npm</groupId>
