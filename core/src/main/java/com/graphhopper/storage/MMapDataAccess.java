@@ -23,10 +23,9 @@ import com.graphhopper.util.Helper;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
 import java.nio.ByteBuffer;
-import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,31 +50,16 @@ public final class MMapDataAccess extends AbstractDataAccess {
 
     private final boolean allowWrites;
     private RandomAccessFile raFile;
-    private final List<MappedByteBuffer> segments = new ArrayList<>();
+    private final List<ByteBuffer> segments = new ArrayList<>();
+    // one entry per segment: closing the arena unmaps that segment (replaces Unsafe.invokeCleaner)
+    private final List<Mapping> mappings = new ArrayList<>();
+
+    private record Mapping(Arena arena, MemorySegment segment) {
+    }
 
     public MMapDataAccess(String name, String location, boolean allowWrites, int segmentSize) {
         super(name, location, segmentSize);
         this.allowWrites = allowWrites;
-    }
-
-    public static void cleanMappedByteBuffer(final ByteBuffer buffer) {
-        // TODO avoid reflection on every call
-        try {
-            // >=JDK9 class sun.misc.Unsafe { void invokeCleaner(ByteBuffer buf) }
-            final Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
-            // fetch the unsafe instance and bind it to the virtual MethodHandle
-            final Field f = unsafeClass.getDeclaredField("theUnsafe");
-            f.setAccessible(true);
-            final Object theUnsafe = f.get(null);
-            final Method method = unsafeClass.getDeclaredMethod("invokeCleaner", ByteBuffer.class);
-            try {
-                method.invoke(theUnsafe, buffer);
-            } catch (Throwable t) {
-                throw new RuntimeException(t);
-            }
-        } catch (Exception ex) {
-            throw new RuntimeException("Unable to unmap the mapped buffer", ex);
-        }
     }
 
     private void initRandomAccessFile() {
@@ -154,19 +138,24 @@ public final class MMapDataAccess extends AbstractDataAccess {
         }
     }
 
-    private MappedByteBuffer newByteBuffer(long offset, long byteCount) throws IOException {
+    private ByteBuffer newByteBuffer(long offset, long byteCount) throws IOException {
         // If we request a buffer larger than the file length, it will automatically increase the file length!
         // Will this cause problems? http://stackoverflow.com/q/14011919/194609
         // For trimTo we need to reset the file length later to reduce that size
-        MappedByteBuffer buf = null;
+        ByteBuffer buf = null;
         IOException ioex = null;
         // One retry if it fails. It could fail e.g. if previously buffer wasn't yet unmapped from the jvm
         for (int trial = 0; trial < 1; ) {
+            // a shared arena so that all reader threads can access the segment
+            Arena arena = Arena.ofShared();
             try {
-                buf = raFile.getChannel().map(
-                        allowWrites ? FileChannel.MapMode.READ_WRITE : FileChannel.MapMode.READ_ONLY, offset, byteCount);
+                MemorySegment segment = raFile.getChannel().map(
+                        allowWrites ? FileChannel.MapMode.READ_WRITE : FileChannel.MapMode.READ_ONLY, offset, byteCount, arena);
+                mappings.add(new Mapping(arena, segment));
+                buf = segment.asByteBuffer();
                 break;
             } catch (IOException tmpex) {
+                arena.close();
                 ioex = tmpex;
                 trial++;
                 try {
@@ -219,8 +208,8 @@ public final class MMapDataAccess extends AbstractDataAccess {
             throw new IllegalStateException("already closed");
 
         try {
-            for (MappedByteBuffer bb : segments) {
-                bb.force();
+            for (Mapping m : mappings) {
+                m.segment().force();
             }
             writeHeader(raFile, raFile.length(), segmentSizeInBytes);
 
@@ -241,7 +230,7 @@ public final class MMapDataAccess extends AbstractDataAccess {
             throw new IllegalArgumentException("Percentage for MMapDataAccess.load for " + getName() + " must be in [0,100] but was " + percentage);
         int max = Math.round(segments.size() * percentage / 100f);
         for (int i = 0; i < max; i++) {
-            segments.get(i).load();
+            mappings.get(i).segment().load();
         }
     }
 
@@ -264,6 +253,7 @@ public final class MMapDataAccess extends AbstractDataAccess {
                     // Might be slightly slower so do this only for Windows.
                     clean(0, segments.size());
                     segments.clear();
+                    mappings.clear();
                     raFile.setLength(HEADER_OFFSET + (long) newSegmentCount * segmentSizeInBytes);
                     long bufferStart = HEADER_OFFSET;
                     for (int i = 0; i < newSegmentCount; i++) {
@@ -273,6 +263,7 @@ public final class MMapDataAccess extends AbstractDataAccess {
                 } else {
                     clean(newSegmentCount, segments.size());
                     segments.subList(newSegmentCount, segments.size()).clear();
+                    mappings.subList(newSegmentCount, mappings.size()).clear();
                     raFile.setLength(HEADER_OFFSET + getCapacity());
                 }
             } catch (IOException ex) {
@@ -286,6 +277,7 @@ public final class MMapDataAccess extends AbstractDataAccess {
         super.close();
         clean(0, segments.size());
         segments.clear();
+        mappings.clear();
         Helper.close(raFile);
     }
 
@@ -408,7 +400,7 @@ public final class MMapDataAccess extends AbstractDataAccess {
     }
 
     /**
-     * Cleans up MappedByteBuffers. Be sure you bring the segments list in a consistent state
+     * Unmaps the segments by closing their arenas. Be sure you bring the segments list in a consistent state
      * afterwards.
      * <p>
      *
@@ -417,8 +409,10 @@ public final class MMapDataAccess extends AbstractDataAccess {
      */
     private void clean(int from, int to) {
         for (int i = from; i < to; i++) {
-            ByteBuffer bb = segments.get(i);
-            cleanMappedByteBuffer(bb);
+            Mapping m = mappings.get(i);
+            if (m != null)
+                m.arena().close(); // unmaps the segment
+            mappings.set(i, null);
             segments.set(i, null);
         }
     }

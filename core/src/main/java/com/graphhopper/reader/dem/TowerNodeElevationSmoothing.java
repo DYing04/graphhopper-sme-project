@@ -447,8 +447,8 @@ public class TowerNodeElevationSmoothing {
                 return sum / (1 + 2 * n);
             }
             // the road ends before the first sample: try the next pair without this edge (bwd first, it is behind fwd)
-            if (nBwd == 0) keys.remove(bwd);
-            if (nFwd == 0) keys.remove(fwd);
+            if (nBwd == 0) keys.removeAt(bwd);
+            if (nFwd == 0) keys.removeAt(fwd);
         }
     }
 
