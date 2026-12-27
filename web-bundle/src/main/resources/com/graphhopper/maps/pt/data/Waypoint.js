@@ -169,7 +169,8 @@ export default class Waypoint {
       result = apiLeg.instructions[instructionIndex].street_name;
     else {
       const coord = apiLeg.geometry.coordinates[coordIndex];
-      result = coord[0] + ", " + coord[1];
+      // GeoJSON is longitude first, but the From and To boxes are latitude first
+      result = coord[1] + ", " + coord[0];
     }
     return result;
   }

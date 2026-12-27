@@ -18,60 +18,30 @@
 
 import SearchInput from "./SearchInput.js";
 import TripDisplay from "./TripDisplay.js";
+import StatusMessage from "../components/StatusMessage.js";
 export default (({
+                   status,
+                   resultRef,
                    routes,
                    search,
                    onSearchChange,
+                   onSearchSubmit,
                    onSelectIndex
                  }) => {
-  function getSidebarContent(routes) {
-    if (routes.isFetching) {
-      return React.createElement(Spinner, null);
-    } else if (routes.isLastQuerySuccess && routes.paths) {
-      return React.createElement(TripDisplay, {
-        trips: routes,
-        onSelectIndex: onSelectIndex
-      });
-    } else return React.createElement(RequestError, null);
-  }
-
   return React.createElement("div", {
     className: "sidebar"
-  }, React.createElement(Logo, null), React.createElement(SearchInput, {
+  }, React.createElement("h1", {
+    className: "gh-title"
+  }, "Public Transport"), React.createElement("p", {
+    className: "gh-hint"
+  }, "Plans a trip by bus or train. Click the map to set the start and the destination, or type them."), React.createElement(SearchInput, {
     search: search,
-    onSearchChange: onSearchChange
-  }), getSidebarContent(routes));
+    onSearchChange: onSearchChange,
+    onSubmit: onSearchSubmit
+  }), React.createElement("div", {
+    ref: resultRef
+  }, React.createElement(StatusMessage, status), !routes.isFetching && routes.isLastQuerySuccess ? React.createElement(TripDisplay, {
+    trips: routes,
+    onSelectIndex: onSelectIndex
+  }) : null));
 });
-
-const Logo = () => {
-  return React.createElement("div", {
-    className: "logo"
-  }, React.createElement("img", {
-    src: "view/img/logo.png",
-    alt: "GraphHopper Maps"
-  }));
-};
-
-const Spinner = () => {
-  return React.createElement("div", {
-    className: "spinnerContainer"
-  }, React.createElement("div", {
-    className: "spinner"
-  }, React.createElement("div", {
-    className: "rect1"
-  }), React.createElement("div", {
-    className: "rect2"
-  }), React.createElement("div", {
-    className: "rect3"
-  }), React.createElement("div", {
-    className: "rect4"
-  }), React.createElement("div", {
-    className: "rect5"
-  })));
-};
-
-const RequestError = () => {
-  return React.createElement("div", {
-    className: "spinnerContainer"
-  }, React.createElement("span", null, "No route for selected Parameters."));
-};

@@ -1,21 +1,23 @@
-import {DateInput, Select, TextInput, TimeInput} from "../components/Inputs.js";
+import {Checkbox, DateInput, NumberInput, Select, TextInput, TimeInput} from "../components/Inputs.js";
 import {TimeOption} from "../../data/Query.js";
 
 export default (({
                      search,
-                     onSearchChange
+                     onSearchChange,
+                     onSubmit
                  }) => {
     return React.createElement(SearchInput, {
         search: search,
-        onSearchChange: onSearchChange
+        onSearchChange: onSearchChange,
+        onSubmit: onSubmit
     });
 });
 const SearchActionType = {
-    FROM: "SearchActionType_FROM",
-    TO: "SearchActionType_TO",
-    DEPARTURE_TIME: "SearchActionType_DEPARTURE_TIME",
-    DEPARTURE_DATE: "SearchActionType_DEPARTURE_DATE",
-    TIME_OPTION: "SearchActionType_TIME_OPTION",
+    FROM: "from",
+    TO: "to",
+    DEPARTURE_TIME: "departureTime",
+    DEPARTURE_DATE: "departureDate",
+    TIME_OPTION: "timeOption",
 };
 
 class SearchInput extends React.Component {
@@ -23,138 +25,139 @@ class SearchInput extends React.Component {
         super(props);
         this.onChange = this.onChange.bind(this);
         this.handleInputChange = this.handleInputChange.bind(this);
+        this.handleNumberChange = this.handleNumberChange.bind(this);
+        this.handleMinutesChange = this.handleMinutesChange.bind(this);
         this.state = {
-            isShowingOptions: false,
-            // what the user has typed so far; kept separately so a half-typed coordinate is not reformatted
-            fromText: SearchInput.toText(props.search.from),
-            toText: SearchInput.toText(props.search.to)
+            isShowingOptions: false
         };
     }
 
-    componentDidUpdate(prevProps) {
-        // a marker was set or moved on the map: show the new coordinate in the box
-        if (prevProps.search.from !== this.props.search.from && !SearchInput.sameAsText(this.props.search.from, this.state.fromText))
-            this.setState({fromText: SearchInput.toText(this.props.search.from)});
-        if (prevProps.search.to !== this.props.search.to && !SearchInput.sameAsText(this.props.search.to, this.state.toText))
-            this.setState({toText: SearchInput.toText(this.props.search.to)});
-    }
-
-    static toText(lngLat) {
-        return lngLat != null ? [lngLat.lat, lngLat.lng].toString() : "";
-    }
-
-    static sameAsText(lngLat, text) {
-        const parsed = SearchInput.parseCoordinate(text);
-        return lngLat != null && parsed != null && parsed.lat === lngLat.lat && parsed.lng === lngLat.lng;
-    }
-
     render() {
-        return React.createElement("div", {
-            className: "searchInput"
-        }, React.createElement("div", {
-            className: "locationInput"
+        const search = this.props.search;
+        const isRangeQuery = String(search.rangeQuery) === "true"; // a string if it comes from the page address
+        return React.createElement("form", {
+            className: "searchInput",
+            noValidate: true,
+            onSubmit: e => {
+                e.preventDefault();
+                this.props.onSubmit();
+            }
         }, React.createElement(TextInput, {
-            value: this.state.fromText,
-            label: "From",
+            value: this.formatPoint(search.from),
+            label: "From (latitude, longitude)",
+            placeholder: "for example 36.9157, -116.7517",
             actionType: SearchActionType.FROM,
             onChange: this.onChange
         }), React.createElement(TextInput, {
-            value: this.state.toText,
-            label: "To",
+            value: this.formatPoint(search.to),
+            label: "To (latitude, longitude)",
+            placeholder: "for example 36.8684, -116.7846",
             actionType: SearchActionType.TO,
             onChange: this.onChange
-        })), React.createElement("div", {
-            className: "timeSelect"
-        }, React.createElement(Select, {
-            value: this.props.search.timeOption,
-            label: "Time",
+        }), React.createElement(Select, {
+            value: search.timeOption,
+            label: "Plan by",
             options: [{
                 value: TimeOption.DEPARTURE,
-                label: "Departure at"
+                label: "Departure time"
             }, {
                 value: TimeOption.ARRIVAL,
-                label: "Arrival at"
+                label: "Arrival time"
             }],
             onChange: this.onChange,
             actionType: SearchActionType.TIME_OPTION
-        }), this.props.search.timeOption != TimeOption.NOW ? React.createElement("div", {
-            className: "dateTimeContainer"
+        }), React.createElement("div", {
+            className: "timeSelect"
         }, React.createElement(TimeInput, {
-            value: this.props.search.departureDateTime.format("HH:mm"),
-            ariaLabel: "Time",
+            value: search.departureDateTime.format("HH:mm"),
+            label: "Time",
             onChange: this.onChange,
             actionType: SearchActionType.DEPARTURE_TIME
         }), React.createElement(DateInput, {
-            value: this.props.search.departureDateTime.format("YYYY-MM-DD"),
-            ariaLabel: "Date",
+            value: search.departureDateTime.format("YYYY-MM-DD"),
+            label: "Date",
             onChange: this.onChange,
             actionType: SearchActionType.DEPARTURE_DATE
-        })) : ""), React.createElement("div", null, React.createElement("button", {
-            className: "optionsButton",
+        })), React.createElement("p", {
+            className: "gh-hint"
+        }, "All times are in your device's time zone."), React.createElement("button", {
+            type: "button",
+            className: "gh-button optionsButton",
+            "aria-expanded": this.state.isShowingOptions,
             onClick: e => this.setState(prevState => ({
                 isShowingOptions: !prevState.isShowingOptions
             }))
-        }, "Options"), this.state.isShowingOptions ? React.createElement(
+        }, this.state.isShowingOptions ? "Fewer options" : "More options"), this.state.isShowingOptions ? React.createElement(
             "div",
             null,
             React.createElement(Select, {
-                value: this.props.search.accessProfile,
-                label: "Access profile",
+                value: search.accessProfile,
+                label: "How to get to the first stop",
                 options: this.accessEgressProfileOptions(),
                 onChange: this.handleInputChange,
                 actionType: "accessProfile"
             }),
-            React.createElement(TextInput, {
-                value: this.props.search.betaAccessTime,
-                label: "Access time beta",
-                onChange: this.handleInputChange,
+            React.createElement(NumberInput, {
+                value: search.betaAccessTime,
+                label: "Avoid a long way to the first stop (1 = normal, higher = avoid more)",
+                min: 0,
+                step: "any",
+                onChange: this.handleNumberChange,
                 actionType: "betaAccessTime"
             }),
             React.createElement(Select, {
-                value: this.props.search.egressProfile,
-                label: "Egress profile",
+                value: search.egressProfile,
+                label: "How to get from the last stop",
                 options: this.accessEgressProfileOptions(),
                 onChange: this.handleInputChange,
                 actionType: "egressProfile"
             }),
-            React.createElement(TextInput, {
-                value: this.props.search.betaEgressTime,
-                label: "Egress time beta",
-                onChange: this.handleInputChange,
+            React.createElement(NumberInput, {
+                value: search.betaEgressTime,
+                label: "Avoid a long way from the last stop (1 = normal, higher = avoid more)",
+                min: 0,
+                step: "any",
+                onChange: this.handleNumberChange,
                 actionType: "betaEgressTime"
             }),
-            React.createElement(
-                TextInput,
-                {
-                    actionType: "rangeQueryDuration",
-                    value: this.props.search.rangeQueryDuration,
-                    label: "Range (ISO duration)",
-                    onChange: this.handleInputChange
-                }
-            ),
-            React.createElement(
-                TextInput,
-                {
-                    actionType: "limitStreetTime",
-                    value: this.props.search.limitStreetTime,
-                    label: "Maximum access/egress time (ISO duration)",
-                    onChange: this.handleInputChange
-                }
-            ),
+            React.createElement(NumberInput, {
+                value: this.toMinutes(search.limitStreetTime),
+                label: "Longest time to and from stops (minutes)",
+                min: 1,
+                onChange: this.handleMinutesChange,
+                actionType: "limitStreetTime"
+            }),
             React.createElement(Select, {
-                value: this.props.search.ignoreTransfers,
-                label: "Ignore # transfers as criterion",
+                value: search.ignoreTransfers,
+                label: "Trips to show",
                 options: [{
-                    value: "true",
-                    label: "true"
-                }, {
                     value: "false",
-                    label: "false"
+                    label: "Fastest or fewer transfers"
+                }, {
+                    value: "true",
+                    label: "Only the fastest"
                 }],
                 onChange: this.handleInputChange,
                 actionType: "ignoreTransfers"
+            }),
+            React.createElement(Checkbox, {
+                checked: isRangeQuery,
+                label: "Show all departures in a time range",
+                onChange: this.handleInputChange,
+                actionType: "rangeQuery"
+            }),
+            React.createElement(NumberInput, {
+                value: this.toMinutes(search.rangeQueryDuration),
+                label: "Time range (minutes)",
+                min: 1,
+                disabled: !isRangeQuery, // the server ignores it otherwise
+                onChange: this.handleMinutesChange,
+                actionType: "rangeQueryDuration"
             })
-        ) : ""));
+        ) : "", React.createElement("button", {
+            type: "submit",
+            className: "gh-button gh-button--primary"
+        }, "Find trips"));
     }
 
     accessEgressProfileOptions() {
@@ -174,46 +177,62 @@ class SearchInput extends React.Component {
         this.props.onSearchChange({[action.type]: action.value})
     }
 
-    onChange(action) {
-        console.log(action);
+    handleNumberChange(action) {
+        if (action.value === "" || !(Number(action.value) >= 0)) return "Enter a number, 0 or higher.";
+        this.handleInputChange(action);
+    }
 
+    // The boxes show minutes, the server and the page address use ISO durations like PT30M.
+    handleMinutesChange(action) {
+        const minutes = Number(action.value);
+        if (!Number.isInteger(minutes) || minutes < 1) return "Enter whole minutes, 1 or more.";
+        this.handleInputChange({
+            type: action.type,
+            value: "PT" + minutes + "M"
+        });
+    }
+
+    toMinutes(isoDuration) {
+        return moment.duration(isoDuration).asMinutes();
+    }
+
+    onChange(action) {
         switch (action.type) {
             case SearchActionType.FROM:
-                this.setState({fromText: action.value});
-                this.updatePointIfComplete("from", action.value);
-                break;
+                return this.changePoint("from", action.value);
 
             case SearchActionType.TO:
-                this.setState({toText: action.value});
-                this.updatePointIfComplete("to", action.value);
-                break;
+                return this.changePoint("to", action.value);
 
             case SearchActionType.DEPARTURE_TIME:
                 let departure1 = moment(action.value, "HH:mm");
 
                 if (departure1.isValid()) {
-                    departure1.year(this.props.search.departureDateTime.year());
-                    departure1.month(this.props.search.departureDateTime.month());
-                    departure1.date(this.props.search.departureDateTime.date());
                     this.props.onSearchChange({
-                        departureDateTime: departure1
+                        departureDateTime: this.props.search.departureDateTime.clone().set({
+                            hour: departure1.hour(),
+                            minute: departure1.minute()
+                        })
                     });
+                    break;
                 }
 
-                break;
+                return false;
 
             case SearchActionType.DEPARTURE_DATE:
                 let departure2 = moment(action.value, "YYYY-MM-DD");
 
-                if (departure2.isValid()) {
+                // while typing 2007 the box also reports the years 2, 20 and 200
+                if (departure2.isValid() && departure2.year() >= 1900) {
                     departure2.hour(this.props.search.departureDateTime.hour());
                     departure2.minute(this.props.search.departureDateTime.minute());
                     this.props.onSearchChange({
                         departureDateTime: departure2
                     });
+                    break;
                 }
 
-                break;
+                return false;
 
             case SearchActionType.TIME_OPTION:
                 this.props.onSearchChange({
@@ -226,20 +245,24 @@ class SearchInput extends React.Component {
         }
     }
 
-    updatePointIfComplete(key, text) {
-        // only send a new point (and a route request) once the text is a full "lat,lng" pair
-        const point = SearchInput.parseCoordinate(text);
-        if (point !== null) this.props.onSearchChange({[key]: point});
+    formatPoint(point) {
+        // 6 decimals are about 10 cm
+        return point === null ? "" : [point.lat, point.lng].map(value => Number(value.toFixed(6))).join(", ");
     }
 
-    static parseCoordinate(text) {
-        const parts = text.split(",");
-        if (parts.length !== 2) return null;
-        const numberPattern = /^\s*-?\d+(\.\d+)?\s*$/;
-        if (!numberPattern.test(parts[0]) || !numberPattern.test(parts[1])) return null;
-        const lat = Number.parseFloat(parts[0]);
-        const lng = Number.parseFloat(parts[1]);
-        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    // Returns an error text if the value is not a point.
+    changePoint(key, text) {
+        const point = this.createFromString(text);
+        this.props.onSearchChange({[key]: point});
+        if (point === null && text.trim() !== "") return "Enter latitude, longitude, for example 36.9157, -116.7517.";
+    }
+
+    createFromString(coord) {
+        const parts = coord.split(",").map(part => part.trim());
+        if (parts.length !== 2 || parts.includes("")) return null;
+        const [lat, lng] = parts.map(Number);
+        // written so that NaN fails too
+        if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return null;
         return new mapboxgl.LngLat(lng, lat);
     }
 

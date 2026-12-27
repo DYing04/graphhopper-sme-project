@@ -2,14 +2,14 @@ graphhopper:
   datareader.file: reader-gtfs/files/beatty.osm
   gtfs.file: reader-gtfs/files/sample-feed,reader-gtfs/files/another-sample-feed
   graph.location: graphs/beatty
-
+  import.osm.ignored_highways: ""
+  prepare.min_network_size: 0
+  graph.encoded_values: foot_access, foot_priority, foot_average_speed, foot_road_access, hike_rating, mtb_rating, country, road_class, car_access, car_average_speed, road_access, sidewalk, road_environment, ferry_speed, track_type, max_speed
   profiles:
     - name: foot
-      vehicle: foot
-      weighting: fastest
+      custom_model_files: [foot.json]
     - name: car
-      vehicle: car
-      weighting: fastest
+      custom_model_files: [car.json]
 
 server:
   application_connectors:

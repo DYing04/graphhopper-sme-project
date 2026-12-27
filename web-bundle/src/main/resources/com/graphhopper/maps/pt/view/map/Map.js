@@ -53,7 +53,7 @@ class LeafletComponent extends React.Component {
                     },
                     'gh-mvt': {
                         'type': 'vector',
-                        'tiles': ['http://' + window.location.host + '/pt-mvt/{z}/{x}/{y}.mvt']
+                        'tiles': [GHDemo.serverUrl('/pt-mvt/{z}/{x}/{y}.mvt')]
                     },
                     'selected': {
                         'type': 'geojson',
@@ -112,7 +112,7 @@ class LeafletComponent extends React.Component {
                                 ['get', 'type'],
                                 'pt',
                                 '#015eaf',
-                                '#87edff',
+                                '#b45309',
                             ]
                         }
                     },
@@ -144,14 +144,42 @@ class LeafletComponent extends React.Component {
             animate: false,
             padding: 50
         });
-        this.map.on('click', e => this.props.onSubmit((prevState) => {
+        this.map.on('click', e => this._changePoints((prevState) => {
             if (prevState.from === null) return {from: e.lngLat};
             else if (prevState.to === null) return {to: e.lngLat};
         }));
         this.setMarkers(this.props.from, this.props.to);
+        this._showPoints();
     }
 
-    componentDidUpdate() {
+    // Points set on the map are visible already, so the map should not move then.
+    _changePoints(change) {
+        this._isOwnChange = true;
+        this.props.onSubmit(change);
+        this._isOwnChange = false;
+    }
+
+    // Typed points, or points from the page address, can be anywhere: zoom to them.
+    _showPoints() {
+        const {from, to} = this.props;
+        if (from === null || to === null) return;
+        const panel = document.querySelector(".gh-panel").getBoundingClientRect();
+        const map = this.leafletRoot.getBoundingClientRect();
+        const isPanelAtSide = panel.top < map.top + map.height / 2;
+        this.map.fitBounds(new mapboxgl.LngLatBounds(from, from).extend(to), {
+            animate: false,
+            maxZoom: 15,
+            padding: {
+                top: 60, // the markers are above their point
+                right: 40,
+                bottom: 40,
+                left: isPanelAtSide ? panel.right + 40 : 40
+            }
+        });
+    }
+
+    componentDidUpdate(prevProps) {
+        if (!this._isOwnChange && (prevProps.from !== this.props.from || prevProps.to !== this.props.to)) this._showPoints();
         if (this.props.routes.isFetching || !this.props.routes.isLastQuerySuccess) {
             this.clearPaths();
         } else if (this.props.routes.paths && this.props.routes.paths.length > 0) {
@@ -161,34 +189,25 @@ class LeafletComponent extends React.Component {
     }
 
     setMarkers(from, to) {
-        if (from != null && to != null) {
-            this._markers.forEach(marker => {
-                marker.off();
-                marker.remove();
-            });
+        this._markers.forEach(marker => {
+            marker.off();
+            marker.remove();
+        });
+        this._markers = [];
+        // show the first point at once, so the user sees that the click worked
+        if (from !== null) this._addMarker(from, 'Start point', lngLat => ({from: lngLat}));
+        if (to !== null) this._addMarker(to, 'Destination', lngLat => ({to: lngLat}));
+    }
 
-            this._markers = [];
-
-            let marker1 = new mapboxgl.Marker({
-                draggable: true
-            }).setLngLat(from);
-            let wurst = this;
-            marker1.on("dragend", e => wurst.props.onSubmit({
-                from: marker1.getLngLat()
-            }));
-
-            let marker2 = new mapboxgl.Marker({
-                draggable: true
-            }).setLngLat(to);
-            marker2.on("dragend", e => wurst.props.onSubmit({
-                to: marker2.getLngLat()
-            }));
-
-            marker1.addTo(this.map);
-            this._markers.push(marker1);
-            marker2.addTo(this.map);
-            this._markers.push(marker2);
-        }
+    _addMarker(point, label, createChange) {
+        const marker = new mapboxgl.Marker({
+            draggable: true
+        }).setLngLat(point);
+        marker.getElement().setAttribute('role', 'img');
+        marker.on("dragend", () => this._changePoints(createChange(marker.getLngLat())));
+        marker.addTo(this.map);
+        marker.getElement().setAttribute('aria-label', label); // addTo sets a general one
+        this._markers.push(marker);
     }
 
     render() {
@@ -208,7 +227,8 @@ class LeafletComponent extends React.Component {
         if (this.map.getSource('selected') && this.map.getSource('unselected')) {
             this.map.getSource('selected').setData({
                 type: "FeatureCollection",
-                features: this._createFeatures(paths[selectedRouteIndex])
+                // -1 if none of the trips is possible, for example because all are cancelled
+                features: selectedRouteIndex >= 0 ? this._createFeatures(paths[selectedRouteIndex]) : []
             });
             this.map.getSource('unselected').setData({
                 type: "FeatureCollection",
