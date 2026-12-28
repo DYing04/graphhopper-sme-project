@@ -1,0 +1,314 @@
+# Raw data behind screenshot 05 (co-change analysis of RoundaboutInstruction.java), made at commit ccac72955.
+# Command: for c in $(git log --follow --format=%h -- web-api/src/main/java/com/graphhopper/util/RoundaboutInstruction.java); do git show --name-only --format= $c; done
+# Every commit that changed the file is listed with the files it changed. Commits with more than 60 files
+# (project-wide reformatting) are listed with their file count only, because the co-change count skips them.
+
+=== a8547d7a4 2026-07-17  (21 files)  Improve roundabout instruction (#3180)
+    CHANGELOG.md
+    client-hc/pom.xml
+    core/src/main/java/com/graphhopper/routing/InstructionsFromEdges.java
+    core/src/main/java/com/graphhopper/routing/Router.java
+    core/src/main/java/com/graphhopper/util/PathMerger.java
+    core/src/test/java/com/graphhopper/routing/PathTest.java
+    core/src/test/java/com/graphhopper/util/RoundaboutInstructionTest.java
+    navigation/src/main/java/com/graphhopper/navigation/NavigateResource.java
+    navigation/src/main/java/com/graphhopper/navigation/NavigateResponseConverter.java
+    navigation/src/test/java/com/graphhopper/navigation/NavigateResourceTest.java
+    navigation/src/test/java/com/graphhopper/navigation/NavigateResponseConverterTest.java
+    reader-gtfs/src/main/java/com/graphhopper/gtfs/TripFromLabel.java
+    web-api/src/main/java/com/graphhopper/jackson/ResponsePathDeserializerHelper.java
+    web-api/src/main/java/com/graphhopper/util/Instruction.java
+    web-api/src/main/java/com/graphhopper/util/Parameters.java
+    web-api/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    web-api/src/test/java/com/graphhopper/jackson/InstructionListRepresentationTest.java
+    web-bundle/src/test/java/com/graphhopper/gpx/GpxConversionsTest.java
+    web/src/test/java/com/graphhopper/application/resources/RouteResourceClientHCTest.java
+    web/src/test/java/com/graphhopper/application/resources/RouteResourceTest.java
+    web/src/test/java/com/graphhopper/navigation/NavigateResourceTest.java
+=== 88df9be5b 2026-03-31  (3 files)  Fix roundabout exit name inheritance and destination fallback (#3315)
+    core/src/main/java/com/graphhopper/routing/InstructionsFromEdges.java
+    core/src/test/java/com/graphhopper/routing/InstructionsFromEdgesTest.java
+    web-api/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+=== a43c8bfcb 2024-11-14  (9 files)  foot instructions gives error for certain cases (#3081)
+    core/src/main/java/com/graphhopper/GraphHopper.java
+    core/src/main/java/com/graphhopper/routing/InstructionsFromEdges.java
+    core/src/test/java/com/graphhopper/reader/osm/GraphHopperOSMTest.java
+    core/src/test/java/com/graphhopper/routing/PathTest.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+    core/src/test/java/com/graphhopper/util/PathSimplificationTest.java
+    web-api/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    web-bundle/src/test/java/com/graphhopper/gpx/GpxConversionsTest.java
+    web/src/test/java/com/graphhopper/application/resources/RouteResourceTest.java
+=== 829753d15 2022-09-29  (27 files)  use same names for the keys in the EdgeKVStorage (#2661)
+    CHANGELOG.md
+    core/src/main/java/com/graphhopper/reader/osm/OSMReader.java
+    core/src/main/java/com/graphhopper/routing/InstructionsFromEdges.java
+    core/src/main/java/com/graphhopper/routing/querygraph/VirtualEdgeIteratorState.java
+    core/src/main/java/com/graphhopper/search/EdgeKVStorage.java
+    core/src/main/java/com/graphhopper/storage/BaseGraph.java
+    core/src/main/java/com/graphhopper/util/details/KVStringDetails.java
+    core/src/main/java/com/graphhopper/util/details/PathDetailsBuilderFactory.java
+    core/src/test/java/com/graphhopper/GraphHopperTest.java
+    core/src/test/java/com/graphhopper/routing/PathTest.java
+    core/src/test/java/com/graphhopper/routing/util/NameSimilarityEdgeFilterTest.java
+    core/src/test/java/com/graphhopper/storage/AbstractGraphStorageTester.java
+    core/src/test/java/com/graphhopper/storage/BaseGraphTest.java
+    core/src/test/java/com/graphhopper/storage/BaseGraphWithTurnCostsTest.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+    core/src/test/java/com/graphhopper/util/PathSimplificationTest.java
+    tools/src/main/java/com/graphhopper/tools/Measurement.java
+    web-api/src/main/java/com/graphhopper/jackson/InstructionListSerializer.java
+    web-api/src/main/java/com/graphhopper/jackson/ResponsePathDeserializer.java
+    web-api/src/main/java/com/graphhopper/util/Instruction.java
+    web-api/src/main/java/com/graphhopper/util/Parameters.java
+    web-api/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    web-bundle/src/main/java/com/graphhopper/resources/MVTResource.java
+    web-bundle/src/main/java/com/graphhopper/resources/SPTResource.java
+    web-bundle/src/test/java/com/graphhopper/gpx/GpxConversionsTest.java
+    web/src/test/java/com/graphhopper/application/resources/ExtendedJsonResponseTest.java
+    web/src/test/java/com/graphhopper/application/resources/MvtResourceTest.java
+=== 993959d4d 2022-07-03  (37 files)  EdgeKVStorage: store name and ref tags separately (#2598)
+    CHANGELOG.md
+    core/src/main/java/com/graphhopper/reader/osm/OSMReader.java
+    core/src/main/java/com/graphhopper/routing/InstructionsFromEdges.java
+    core/src/main/java/com/graphhopper/routing/InstructionsHelper.java
+    core/src/main/java/com/graphhopper/routing/querygraph/QueryOverlayBuilder.java
+    core/src/main/java/com/graphhopper/routing/querygraph/VirtualEdgeIterator.java
+    core/src/main/java/com/graphhopper/routing/querygraph/VirtualEdgeIteratorState.java
+    core/src/main/java/com/graphhopper/search/EdgeKVStorage.java
+    core/src/main/java/com/graphhopper/storage/BaseGraph.java
+    core/src/main/java/com/graphhopper/storage/BaseGraphNodesAndEdges.java
+    core/src/main/java/com/graphhopper/util/EdgeIteratorState.java
+    core/src/main/java/com/graphhopper/util/GHUtility.java
+    core/src/main/java/com/graphhopper/util/details/KVStringDetails.java
+    core/src/main/java/com/graphhopper/util/details/PathDetailsBuilderFactory.java
+    core/src/test/java/com/graphhopper/GraphHopperTest.java
+    core/src/test/java/com/graphhopper/routing/PathTest.java
+    core/src/test/java/com/graphhopper/routing/util/NameSimilarityEdgeFilterTest.java
+    core/src/test/java/com/graphhopper/routing/weighting/FastestWeightingTest.java
+    core/src/test/java/com/graphhopper/storage/AbstractGraphStorageTester.java
+    core/src/test/java/com/graphhopper/storage/BaseGraphTest.java
+    core/src/test/java/com/graphhopper/storage/BaseGraphWithTurnCostsTest.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+    core/src/test/java/com/graphhopper/util/PathSimplificationTest.java
+    example/src/main/java/com/graphhopper/example/LocationIndexExample.java
+    navigation/src/main/java/com/graphhopper/navigation/NavigateResponseConverter.java
+    navigation/src/test/java/com/graphhopper/navigation/NavigateResponseConverterTest.java
+    reader-gtfs/src/main/java/com/graphhopper/gtfs/analysis/PtGraphAsAdjacencyList.java
+    web-api/src/main/java/com/graphhopper/util/Instruction.java
+    web-api/src/main/java/com/graphhopper/util/Parameters.java
+    web-api/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    web-api/src/main/java/com/graphhopper/util/ViaInstruction.java
+    web-bundle/src/test/java/com/graphhopper/gpx/GpxConversionsTest.java
+    web/src/test/java/com/graphhopper/application/MapMatchingTest.java
+    web/src/test/java/com/graphhopper/application/resources/ExtendedJsonResponseTest.java
+    web/src/test/java/com/graphhopper/application/resources/MvtResourceTest.java
+    web/src/test/java/com/graphhopper/application/resources/RouteResourceClientHCTest.java
+    web/src/test/java/com/graphhopper/application/resources/SPTResourceTest.java
+=== 491465549 2021-07-25  (57 files)  Move api module into web-api, remove Jackson MixIns (#2372)
+    CHANGELOG.md
+    api/pom.xml
+    core/pom.xml
+    core/src/main/java/com/graphhopper/GraphHopperConfig.java
+    core/src/main/java/com/graphhopper/config/LMProfile.java
+    core/src/main/java/com/graphhopper/config/Profile.java
+    core/src/test/java/com/graphhopper/GraphHopperProfileTest.java
+    pom.xml
+    web-api/pom.xml
+    web-api/src/main/java/com/graphhopper/GHRequest.java
+    web-api/src/main/java/com/graphhopper/GHResponse.java
+    web-api/src/main/java/com/graphhopper/GraphHopperAPI.java
+    web-api/src/main/java/com/graphhopper/ResponsePath.java
+    web-api/src/main/java/com/graphhopper/Trip.java
+    web-api/src/main/java/com/graphhopper/jackson/GHRequestMixIn.java
+    web-api/src/main/java/com/graphhopper/jackson/GraphHopperModule.java
+    web-api/src/main/java/com/graphhopper/jackson/LMProfileMixIn.java
+    web-api/src/main/java/com/graphhopper/jackson/ProfileMixIn.java
+    web-api/src/main/java/com/graphhopper/json/Statement.java
+    web-api/src/main/java/com/graphhopper/util/CustomModel.java
+    web-api/src/main/java/com/graphhopper/util/FinishInstruction.java
+    web-api/src/main/java/com/graphhopper/util/Helper.java
+    web-api/src/main/java/com/graphhopper/util/Instruction.java
+    web-api/src/main/java/com/graphhopper/util/InstructionList.java
+    web-api/src/main/java/com/graphhopper/util/JsonFeature.java
+    web-api/src/main/java/com/graphhopper/util/JsonFeatureCollection.java
+    web-api/src/main/java/com/graphhopper/util/NumHelper.java
+    web-api/src/main/java/com/graphhopper/util/PMap.java
+    web-api/src/main/java/com/graphhopper/util/Parameters.java
+    web-api/src/main/java/com/graphhopper/util/PointAccess.java
+    web-api/src/main/java/com/graphhopper/util/PointList.java
+    web-api/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    web-api/src/main/java/com/graphhopper/util/ShallowImmutablePointList.java
+    web-api/src/main/java/com/graphhopper/util/Translation.java
+    web-api/src/main/java/com/graphhopper/util/ViaInstruction.java
+    web-api/src/main/java/com/graphhopper/util/details/PathDetail.java
+    web-api/src/main/java/com/graphhopper/util/exceptions/ConnectionNotFoundException.java
+    web-api/src/main/java/com/graphhopper/util/exceptions/DetailedIllegalArgumentException.java
+    web-api/src/main/java/com/graphhopper/util/exceptions/DetailedRuntimeException.java
+    web-api/src/main/java/com/graphhopper/util/exceptions/GHException.java
+    web-api/src/main/java/com/graphhopper/util/exceptions/PointDistanceExceededException.java
+    web-api/src/main/java/com/graphhopper/util/exceptions/PointNotFoundException.java
+    web-api/src/main/java/com/graphhopper/util/exceptions/PointOutOfBoundsException.java
+    web-api/src/main/java/com/graphhopper/util/shapes/GHPoint.java
+    web-api/src/main/java/com/graphhopper/util/shapes/GHPoint3D.java
+    web-api/src/test/java/com/graphhopper/util/CustomModelTest.java
+    web-api/src/test/java/com/graphhopper/util/FinishInstructionTest.java
+    web-api/src/test/java/com/graphhopper/util/GHRequestTest.java
+    web-api/src/test/java/com/graphhopper/util/GHResponseTest.java
+    web-api/src/test/java/com/graphhopper/util/HelperTest.java
+    web-api/src/test/java/com/graphhopper/util/PMapTest.java
+    web-api/src/test/java/com/graphhopper/util/shapes/GHPoint3DTest.java
+    web-api/src/test/java/com/graphhopper/util/shapes/GHPointTest.java
+    web-bundle/src/main/java/com/graphhopper/http/GraphHopperBundle.java
+    web-bundle/src/main/java/com/graphhopper/jackson/GraphHopperConfigMixIn.java
+    web-bundle/src/main/java/com/graphhopper/jackson/GraphHopperConfigModule.java
+    web-bundle/src/test/java/com/graphhopper/jackson/GraphHopperConfigModuleTest.java
+=== f27f3a2cf 2020-11-09  (16 files)  Remove InstructionAnnotation (#2167)
+    api/src/main/java/com/graphhopper/util/FinishInstruction.java
+    api/src/main/java/com/graphhopper/util/Instruction.java
+    api/src/main/java/com/graphhopper/util/InstructionAnnotation.java
+    api/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    api/src/main/java/com/graphhopper/util/ViaInstruction.java
+    core/files/changelog.txt
+    core/src/main/java/com/graphhopper/routing/InstructionsFromEdges.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+    docs/web/api-doc.md
+    reader-gtfs/src/main/java/com/graphhopper/gtfs/TripFromLabel.java
+    reader-osm/src/test/java/com/graphhopper/GraphHopperTest.java
+    web-api/src/main/java/com/graphhopper/jackson/InstructionListSerializer.java
+    web-api/src/main/java/com/graphhopper/jackson/ResponsePathDeserializer.java
+    web-api/src/test/java/com/graphhopper/util/InstructionListRepresentationTest.java
+    web-bundle/src/test/java/com/graphhopper/util/gpx/GpxFromInstructionsTest.java
+    web/src/main/resources/assets/js/instructions.js
+=== 3b188f244 2018-05-24  (61 files)  rename directory
+    (skipped: more than 60 files)
+=== 04514f24b 2018-05-23  (76 files)  Split off API module (data objects shared between core, client and server)
+    (skipped: more than 60 files)
+=== e9545c102 2018-05-14  (419 files)  Applied same formatting across the project (#1347)
+    (skipped: more than 60 files)
+=== 59e088362 2017-01-11  (3 files)  Added "exited" to json and parse it accordingly in the client (#927)
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    web/src/main/java/com/graphhopper/http/GraphHopperWeb.java
+    web/src/test/java/com/graphhopper/http/GraphHopperServletIT.java
+=== ea1a8e207 2016-09-12  (412 files)  use IntelliJ default formatting, slightly corrected manually and via NetBeans, #770
+    (skipped: more than 60 files)
+=== c6c18ce28 2016-05-15  (360 files)  copyright transfer of Apache License
+    (skipped: more than 60 files)
+=== 311969a80 2016-05-15  (124 files)  merged branch #682 where under score notation is preferred for the whole project
+    (skipped: more than 60 files)
+=== d225778d6 2015-08-04  (27 files)  removed simplicity constructor of GraphHopperStorage; removed matrix special handling in tests; fixed minor TODOs
+    core/src/main/java/com/graphhopper/GraphHopper.java
+    core/src/main/java/com/graphhopper/routing/util/FastestWeighting.java
+    core/src/main/java/com/graphhopper/storage/CHGraphImpl.java
+    core/src/main/java/com/graphhopper/storage/GraphBuilder.java
+    core/src/main/java/com/graphhopper/storage/GraphHopperStorage.java
+    core/src/main/java/com/graphhopper/storage/RAMDataAccess.java
+    core/src/main/java/com/graphhopper/storage/RAMIntDataAccess.java
+    core/src/main/java/com/graphhopper/storage/UnsafeDataAccess.java
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    core/src/test/java/com/graphhopper/GraphHopperTest.java
+    core/src/test/java/com/graphhopper/reader/OSMReaderTest.java
+    core/src/test/java/com/graphhopper/routing/AbstractRoutingAlgorithmTester.java
+    core/src/test/java/com/graphhopper/routing/DijkstraOneToManyTest.java
+    core/src/test/java/com/graphhopper/routing/QueryGraphTest.java
+    core/src/test/java/com/graphhopper/routing/RoutingAlgorithmIT.java
+    core/src/test/java/com/graphhopper/routing/ch/DijkstraBidirectionCHTest.java
+    core/src/test/java/com/graphhopper/routing/ch/PrepareContractionHierarchiesTest.java
+    core/src/test/java/com/graphhopper/routing/util/Bike2WeightFlagEncoderTest.java
+    core/src/test/java/com/graphhopper/storage/AbstractGraphStorageTester.java
+    core/src/test/java/com/graphhopper/storage/GraphHopperStorageCHTest.java
+    core/src/test/java/com/graphhopper/storage/GraphHopperStorageTest.java
+    core/src/test/java/com/graphhopper/storage/GraphHopperStorageWithTurnCostsTest.java
+    core/src/test/java/com/graphhopper/storage/index/AbstractLocationIndexTester.java
+    core/src/test/java/com/graphhopper/storage/index/LocationIndexTreeCHTest.java
+    core/src/test/java/com/graphhopper/storage/index/LocationIndexTreeTest.java
+    core/src/test/java/com/graphhopper/util/CHEdgeIteratorTest.java
+    core/src/test/java/com/graphhopper/util/GHUtilityTest.java
+=== 80940d964 2015-07-28  (3 files)  get/setRadians misleading, fixes #424
+    core/src/main/java/com/graphhopper/routing/Path.java
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    core/src/test/java/com/graphhopper/routing/PathTest.java
+=== 5ed7bd585 2015-05-27  (272 files)  reformatting all java code via intelliJ making both IDEs more 'align' (netbeans+intellij)
+    (skipped: more than 60 files)
+=== e0955f567 2015-03-11  (9 files)  fixing GraphHopperWeb bug #359 and improving this interface, minor refactoring necessary
+    core/src/main/java/com/graphhopper/util/FinishInstruction.java
+    core/src/main/java/com/graphhopper/util/Instruction.java
+    core/src/main/java/com/graphhopper/util/InstructionList.java
+    core/src/main/java/com/graphhopper/util/PathMerger.java
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    core/src/main/java/com/graphhopper/util/ViaInstruction.java
+    web/src/main/java/com/graphhopper/http/GraphHopperWeb.java
+    web/src/test/java/com/graphhopper/http/GraphHopperServletIT.java
+    web/src/test/java/com/graphhopper/http/GraphHopperWebTest.java
+=== 8b501f1b0 2015-02-17  (2 files)  removing unused radian property from Instructions (RoundaboutInstruction would overwrite this field)
+    core/src/main/java/com/graphhopper/util/Instruction.java
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+=== 5ac16dcc3 2015-02-17  (3 files)  no json dependency in core, fixes #332
+    core/pom.xml
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+=== aeedb0072 2015-02-10  (4 files)  refactored nr to number
+    core/src/main/java/com/graphhopper/routing/Path.java
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+    docs/web/api-doc.md
+=== 1924fad75 2015-02-10  (28 files)  small refactoring of roundabout instructions
+    core/src/main/java/com/graphhopper/routing/Path.java
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    core/src/main/resources/com/graphhopper/util/bg.txt
+    core/src/main/resources/com/graphhopper/util/ca.txt
+    core/src/main/resources/com/graphhopper/util/de_DE.txt
+    core/src/main/resources/com/graphhopper/util/el.txt
+    core/src/main/resources/com/graphhopper/util/en_US.txt
+    core/src/main/resources/com/graphhopper/util/es.txt
+    core/src/main/resources/com/graphhopper/util/fil.txt
+    core/src/main/resources/com/graphhopper/util/fr.txt
+    core/src/main/resources/com/graphhopper/util/gl.txt
+    core/src/main/resources/com/graphhopper/util/he.txt
+    core/src/main/resources/com/graphhopper/util/it.txt
+    core/src/main/resources/com/graphhopper/util/ja.txt
+    core/src/main/resources/com/graphhopper/util/nl.txt
+    core/src/main/resources/com/graphhopper/util/pt_BR.txt
+    core/src/main/resources/com/graphhopper/util/pt_PT.txt
+    core/src/main/resources/com/graphhopper/util/ro.txt
+    core/src/main/resources/com/graphhopper/util/ru.txt
+    core/src/main/resources/com/graphhopper/util/si.txt
+    core/src/main/resources/com/graphhopper/util/sk.txt
+    core/src/main/resources/com/graphhopper/util/sv_SE.txt
+    core/src/main/resources/com/graphhopper/util/tr.txt
+    core/src/main/resources/com/graphhopper/util/uk.txt
+    core/src/main/resources/com/graphhopper/util/vi_VI.txt
+    core/src/main/resources/com/graphhopper/util/zh_CN.txt
+    core/src/test/java/com/graphhopper/routing/PathTest.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+=== 055054c36 2015-02-05  (3 files)  Refactored camel case to underscore for json
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+    docs/web/api-doc.md
+=== 842e444a2 2015-02-05  (6 files)  Changend NaN values in JSON conversion to null
+    core/pom.xml
+    core/src/main/java/com/graphhopper/util/Instruction.java
+    core/src/main/java/com/graphhopper/util/InstructionList.java
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+    docs/web/api-doc.md
+=== 95923d6c2 2015-02-05  (10 files)  Pull Request comments and removed radian attribute from standard instruction
+    core/src/main/java/com/graphhopper/routing/Path.java
+    core/src/main/java/com/graphhopper/util/FinishInstruction.java
+    core/src/main/java/com/graphhopper/util/Instruction.java
+    core/src/main/java/com/graphhopper/util/InstructionList.java
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    core/src/test/java/com/graphhopper/routing/PathTest.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+    core/src/test/java/com/graphhopper/util/InstructionTest.java
+    docs/web/api-doc.md
+    web/src/main/java/com/graphhopper/http/GraphHopperWeb.java
+=== 952eb553b 2015-02-03  (8 files)  Added Roundabout Instruction
+    core/src/main/java/com/graphhopper/routing/Path.java
+    core/src/main/java/com/graphhopper/util/FinishInstruction.java
+    core/src/main/java/com/graphhopper/util/Instruction.java
+    core/src/main/java/com/graphhopper/util/RoundaboutInstruction.java
+    core/src/test/java/com/graphhopper/routing/PathTest.java
+    core/src/test/java/com/graphhopper/util/InstructionListTest.java
+    core/src/test/java/com/graphhopper/util/InstructionTest.java
+    web/src/main/java/com/graphhopper/http/GraphHopperWeb.java
