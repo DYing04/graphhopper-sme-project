@@ -1,0 +1,112 @@
+GraphHopper 12.0-SNAPSHOT, existing ccac729 build, Monaco map, car profile.
+All requests were sent with curl.exe to a temporary local server. Requests and selected
+response fields below are shown for reproducibility. GET point order is lat,lon;
+POST coordinate order is lon,lat. Replace <port> with your server's application port.
+
+GET http://localhost:<port>/route?point=43.727687%2C7.418737&point=43.734%2C7.425&point=43.74958%2C7.436566&profile=car&points_encoded=false&instructions=false
+HTTP 200
+{
+  "snapped_waypoints": [
+    [
+      7.418758,
+      43.727684
+    ],
+    [
+      7.424265,
+      43.733663
+    ],
+    [
+      7.436644,
+      43.749542
+    ]
+  ]
+}
+
+POST /route
+Content-Type: application/json
+{"points":[[7.418737,43.727687],[7.425,43.734],[7.436566,43.74958]],"profile":"car","points_encoded":false,"instructions":false}
+HTTP 200
+{
+  "snapped_waypoints": [
+    [
+      7.418758,
+      43.727684
+    ],
+    [
+      7.424265,
+      43.733663
+    ],
+    [
+      7.436644,
+      43.749542
+    ]
+  ]
+}
+
+GET http://localhost:<port>/route?point=43.727687%2C7.418737&point=43.734%2C7.425&point=43.74958%2C7.436566&profile=car&points_encoded=false&instructions=false&max_snap_distance_m=50
+HTTP 200
+{
+  "snapped_waypoints": [
+    [
+      7.418758,
+      43.727684
+    ],
+    [
+      7.424265,
+      43.733663
+    ],
+    [
+      7.436644,
+      43.749542
+    ]
+  ]
+}
+
+POST /route
+Content-Type: application/json
+{"points":[[7.418737,43.727687],[7.425,43.734],[7.436566,43.74958]],"profile":"car","points_encoded":false,"instructions":false,"max_snap_distance_m":50}
+HTTP 200
+{
+  "snapped_waypoints": [
+    [
+      7.418758,
+      43.727684
+    ],
+    [
+      7.424265,
+      43.733663
+    ],
+    [
+      7.436644,
+      43.749542
+    ]
+  ]
+}
+
+GET http://localhost:<port>/route?point=43.727687%2C7.418737&point=0%2C0&point=43.74958%2C7.436566&profile=car&points_encoded=false&instructions=false
+HTTP 400
+{
+  "message": "Point 1 is out of bounds: 0.0,0.0, the bounds are: 7.4064367,7.4447259,43.7232244,43.7543687,-2.0,318.0",
+  "hints": [
+    {
+      "message": "Point 1 is out of bounds: 0.0,0.0, the bounds are: 7.4064367,7.4447259,43.7232244,43.7543687,-2.0,318.0",
+      "details": "com.graphhopper.util.exceptions.PointOutOfBoundsException",
+      "point_index": 1
+    }
+  ]
+}
+
+POST /route
+Content-Type: application/json
+{"points":[[7.418737,43.727687],[0,0],[7.436566,43.74958]],"profile":"car","points_encoded":false,"instructions":false}
+HTTP 400
+{
+  "message": "Point 1 is out of bounds: 0.0,0.0, the bounds are: 7.4064367,7.4447259,43.7232244,43.7543687,-2.0,318.0",
+  "hints": [
+    {
+      "message": "Point 1 is out of bounds: 0.0,0.0, the bounds are: 7.4064367,7.4447259,43.7232244,43.7543687,-2.0,318.0",
+      "details": "com.graphhopper.util.exceptions.PointOutOfBoundsException",
+      "point_index": 1
+    }
+  ]
+}
