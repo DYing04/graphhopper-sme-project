@@ -16,6 +16,13 @@
  *  limitations under the License.
  */
 
+/* The panel, inputs and messages come from ../shared/demo.css. */
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
 #map {
     position: absolute;
     top: 0;
@@ -24,29 +31,34 @@
     left: 0;
 }
 
-#layer-menu {
-    position: absolute;
-    background: #fff;
-    padding: 10px;
+/* Vue fills the panel in when it starts; hide the raw template until then. */
+[v-cloak] {
+    display: none;
 }
 
-#mvt-menu {
-    position: absolute;
-    left: 200px;
-    background: #fff;
-    padding: 10px;
-}
+/* On a phone the panel covers the bottom half; keep the map controls above it. */
+@media (max-width: 700px) {
+    .mapboxgl-ctrl-bottom-left,
+    .mapboxgl-ctrl-bottom-right {
+        bottom: 50%;
+    }
 
-#iso-menu {
-    position: absolute;
-    left: 400px;
-    background: #fff;
-    padding: 10px;
-}
+    /* The panel scrolls inside the bottom half of the screen, so keep the message
+       pinned to its bottom edge where it can always be seen. */
+    .gh-panel > .gh-status:not(:empty) {
+        position: sticky;
+        bottom: 0;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        background-color: var(--gh-bg);
+        border-top: 1px solid var(--gh-border);
+        /* also cover the panel's bottom padding, so the form never shows below it */
+        box-shadow: 0 14px 0 var(--gh-bg);
+    }
 
-#hint {
-    position: absolute;
-    bottom: 30px;
-    background: #fff;
-    padding: 10px;
+    .gh-panel > .gh-status--error:not(:empty) {
+        padding: 8px 10px;
+        background-color: var(--gh-error-bg);
+        border: 1px solid var(--gh-error);
+    }
 }

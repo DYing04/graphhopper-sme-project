@@ -23,7 +23,7 @@
 }
 
 .legRowDescription {
-  margin: 1rem 0 1rem 0;
+  margin: 0.625rem 0;
 }
 
 .legDescriptionIcon {
@@ -32,9 +32,18 @@
   height: 1.5rem;
 }
 
+/* the icons are black drawings on a transparent background */
+@media (prefers-color-scheme: dark) {
+  .legDescriptionIcon {
+    filter: invert(1);
+  }
+}
+
 .tripDescriptionButton {
   background-color: transparent;
+  color: inherit;
   width: 100%;
+  min-height: 32px;
   border: none;
   font-family: inherit;
   padding: 0;
@@ -46,7 +55,7 @@
 }
 
 .line {
-  background-color: #015eaf;
+  background-color: var(--pt-ride);
   flex: 1;
   width: 4px;
   position: relative;
@@ -70,8 +79,8 @@
 
 .waypointCircle {
   border-radius: 50%;
-  background-color: white;
-  border: 2px solid black;
+  background-color: var(--gh-bg);
+  border: 2px solid currentColor;
   height: 8px;
   width: 8px;
   top: 7px;
@@ -80,8 +89,8 @@
 
 .stopOnLegCircle {
   border-radius: 50%;
-  background-color: white;
-  border: 2px solid #015eaf;
+  background-color: var(--gh-bg);
+  border: 2px solid var(--pt-ride);
   height: 8px;
   width: 8px;
   top: 7px;
@@ -101,11 +110,11 @@
 }
 
 .delay {
-  color: rgb(249, 119, 119);
+  color: var(--gh-error);
 }
 
 .negativeDelay {
-  color: #417900;
+  color: var(--pt-early);
 }
 
 .arrivalTime {

@@ -43,6 +43,10 @@ class Leg extends React.Component {
         return "view/img/foot.png";
     }
 
+    getLegIconText() {
+        return "Walk";
+    }
+
     render() {
         const {
             leg,
@@ -51,6 +55,8 @@ class Leg extends React.Component {
         } = this.props;
         return React.createElement("div", null, React.createElement(LegDescription, {
             icon: this.getLegIcon(),
+            iconText: this.getLegIconText(),
+            isExpanded: !this.state.isCollapsed,
             onClick: () => this._handleLegDescriptionClicked()
         }, React.createElement("div", {
             className: "legDescriptionDetails"
@@ -97,6 +103,10 @@ class PtLeg extends Leg {
 
     getLegIcon() {
         return "view/img/bus.png";
+    }
+
+    getLegIconText() {
+        return "Ride";
     }
 
 }
