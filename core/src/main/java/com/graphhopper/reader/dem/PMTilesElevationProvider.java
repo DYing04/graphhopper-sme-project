@@ -17,7 +17,6 @@
  */
 package com.graphhopper.reader.dem;
 
-import com.graphhopper.storage.MMapDataAccess;
 import org.slf4j.LoggerFactory;
 
 import javax.imageio.ImageIO;
@@ -25,6 +24,8 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.ShortBuffer;
@@ -52,6 +53,8 @@ public class PMTilesElevationProvider implements ElevationProvider {
 
     private static class PackedTileData {
         private ByteBuffer data;
+        // set only for memory-mapped tiles; closing it unmaps the tile file
+        private Arena arena;
         private final int blockSize;
         private final int blocksPerAxis;
         private int[] blockOffsets;
@@ -92,8 +95,10 @@ public class PMTilesElevationProvider implements ElevationProvider {
         }
 
         void release() {
-            if (data != null && data.isDirect()) // ensure it is not MISSING or SEA or heap allocated
-                MMapDataAccess.cleanMappedByteBuffer(data);
+            if (arena != null) { // only memory-mapped tiles have an arena (not MISSING, SEA or heap tiles)
+                arena.close();
+                arena = null;
+            }
             data = null;
             blockOffsets = null;
         }
@@ -328,14 +333,21 @@ public class PMTilesElevationProvider implements ElevationProvider {
     }
 
     private PackedTileData loadTileData(File f) throws IOException {
+        Arena arena = Arena.ofShared();
         try (FileChannel ch = FileChannel.open(f.toPath(), StandardOpenOption.READ)) {
-            ByteBuffer buf = ch.map(FileChannel.MapMode.READ_ONLY, 0, f.length());
+            MemorySegment segment = ch.map(FileChannel.MapMode.READ_ONLY, 0, f.length(), arena);
+            ByteBuffer buf = segment.asByteBuffer();
             buf.order(ByteOrder.LITTLE_ENDIAN);
             if (!PackedTileCodec.isPackedTile(buf)) {
                 throw new IOException("Unsupported legacy raw .tile format in " + f
                         + ". Remove cached .tile files so they can be regenerated as packed tiles.");
             }
-            return toPackedTileData(buf);
+            PackedTileData tile = toPackedTileData(buf);
+            tile.arena = arena;
+            return tile;
+        } catch (IOException | RuntimeException e) {
+            arena.close(); // unmap again if anything failed
+            throw e;
         }
     }
 

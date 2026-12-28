@@ -46,8 +46,14 @@ export default class Path {
     return this._fare;
   }
 
+  // A transfer is a change from one vehicle to the next, so a walk has none.
+  // Staying seated while the vehicle becomes another trip is not a change either.
   get transfers() {
-    return this._waypoints.length - 4;
+    return Math.max(0, this._rides - 1);
+  }
+
+  get isWalkOnly() {
+    return !this._legs.some(leg => leg.type === LegMode.PT);
   }
 
   get isSelected() {
@@ -80,6 +86,9 @@ export default class Path {
     this._departureTime = apiPath.legs[0].departure_time;
     this._arrivalTime = apiPath.legs[apiPath.legs.length - 1].arrival_time;
     this._fare = apiPath.fare;
+    this._rides = apiPath.legs.filter(
+      leg => leg.type === LegMode.PT && !leg.is_in_same_vehicle_as_previous
+    ).length;
   }
 
   _initializeLegsAndTransfers(apiPath) {
