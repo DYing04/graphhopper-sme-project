@@ -42,4 +42,23 @@ html, body {
     .mapboxgl-ctrl-bottom-right {
         bottom: 50%;
     }
+
+    /* The panel scrolls inside the bottom half of the screen, so keep the message
+       pinned to its bottom edge where it can always be seen. */
+    .gh-panel > .gh-status:not(:empty) {
+        position: sticky;
+        bottom: 0;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        background-color: var(--gh-bg);
+        border-top: 1px solid var(--gh-border);
+        /* also cover the panel's bottom padding, so the form never shows below it */
+        box-shadow: 0 14px 0 var(--gh-bg);
+    }
+
+    .gh-panel > .gh-status--error:not(:empty) {
+        padding: 8px 10px;
+        background-color: var(--gh-error-bg);
+        border: 1px solid var(--gh-error);
+    }
 }
