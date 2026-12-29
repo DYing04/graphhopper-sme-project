@@ -1,0 +1,81 @@
+name: Deploy
+
+on:
+  # Pull requests that change the deployment: build the image and check it, but do not deploy.
+  pull_request:
+    branches: [ master ]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - .github/workflows/deploy.yml
+      - .github/scripts/*live-site.sh
+  # After CI has finished on master: deploy the commit that was tested.
+  workflow_run:
+    workflows: [ Build and Test ]
+    types: [ completed ]
+    branches: [ master ]
+  # By hand, from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-image:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test the live-site check
+        run: bash .github/scripts/test-check-live-site.sh
+
+      - name: Build the image
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: docker build --build-arg SOURCE_REF="$COMMIT" -t graphhopper-monaco .
+
+      - name: Run it with the limits of the free host and check it
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          docker run -d --name app --cpus 0.1 --memory 512m --memory-swap 512m -p 8989:8989 graphhopper-monaco
+          TIMEOUT_SECONDS=300 bash .github/scripts/check-live-site.sh http://localhost:8989 "$COMMIT"
+
+      - name: Show the server log
+        if: failure()
+        run: docker logs app
+
+  deploy:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # One deploy at a time, so two versions never race each other.
+    concurrency: deploy-live-site
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+      LIVE_SITE_URL: ${{ vars.LIVE_SITE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Ask Render to deploy the commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ] || [ -z "$LIVE_SITE_URL" ]; then
+            echo "::error::Set the RENDER_DEPLOY_HOOK_URL secret and the LIVE_SITE_URL variable in the repository settings."
+            exit 1
+          fi
+          STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 60 --request POST "$HOOK&ref=$COMMIT" || true)"
+          case "$STATUS" in
+            200|202) echo "Render accepted the deploy of $COMMIT" ;;
+            *) echo "::error::Render refused the deploy (HTTP $STATUS)"; exit 1 ;;
+          esac
+
+      - name: Check the live site
+        # Building the image takes several minutes, and the old version keeps answering until then.
+        run: TIMEOUT_SECONDS=2100 bash .github/scripts/check-live-site.sh "$LIVE_SITE_URL" "$COMMIT"
