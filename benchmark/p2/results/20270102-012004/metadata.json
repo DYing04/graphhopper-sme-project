@@ -1,0 +1,268 @@
+{
+  "command": [
+    "benchmark/p2/bench.py",
+    "v0-baseline",
+    "v1-modernised",
+    "--out",
+    "/Users/hui3/Projects/graphhopper-sme-project/benchmark/p2/results/20270102-012004"
+  ],
+  "started": "2027-01-02T01:20:04+08:00",
+  "settings": {
+    "runs_per_ref": 3,
+    "required_java_major": 25,
+    "java_home": "",
+    "jvm_xms": "1g",
+    "jvm_xmx": "1g",
+    "extra_jvm_args": [],
+    "block_network": true,
+    "maven_args": [
+      "-B",
+      "-DskipTests",
+      "-pl",
+      "web",
+      "-am",
+      "package"
+    ],
+    "map": "core/src/test/resources/com/graphhopper/reader/osm/monaco-p2.osm.pbf",
+    "routes": "core/src/test/resources/com/graphhopper/routing/known-good-routes.json",
+    "srtm_tile": "core/files/N43E007.hgt.zip",
+    "graphhopper_config": "benchmark/p2/graphhopper-bench.yml",
+    "ch_profiles": [
+      "car",
+      "car_tc",
+      "bike",
+      "foot"
+    ],
+    "warmup_passes": 20,
+    "measured_passes": 100,
+    "client_threads": 4,
+    "distance_tolerance_m": 0.001,
+    "weight_tolerance": 0.001,
+    "import_timeout_s": 900,
+    "server_start_timeout_s": 300,
+    "request_timeout_s": 60,
+    "keep_graphs": false
+  },
+  "jvm_args": [
+    "-Xms1g",
+    "-Xmx1g",
+    "-Dhttp.proxyHost=127.0.0.1",
+    "-Dhttp.proxyPort=9",
+    "-Dhttps.proxyHost=127.0.0.1",
+    "-Dhttps.proxyPort=9",
+    "-Djava.net.useSystemProxies=false"
+  ],
+  "java_home": "/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home",
+  "java_version": "openjdk version \"25.0.5\" 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)",
+  "machine": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.11.5",
+    "macos": "26.6.2",
+    "cpu": "Apple M1",
+    "cpus": "8",
+    "memory_gb": 16.0
+  },
+  "inputs": {
+    "map": {
+      "path": "core/src/test/resources/com/graphhopper/reader/osm/monaco-p2.osm.pbf",
+      "sha256": "98d0c8f10eb87d8269d5366a615b08ae1c616eb8d60e05e76ef02cad03053de3",
+      "modified": false
+    },
+    "routes": {
+      "path": "core/src/test/resources/com/graphhopper/routing/known-good-routes.json",
+      "sha256": "6ba65c803251a3aaba360b327c31d41e973eb75167936cad4a86821361d1fe3f",
+      "modified": false
+    },
+    "srtm_tile": {
+      "path": "core/files/N43E007.hgt.zip",
+      "sha256": "ba877c24063e98b0d73684b811c880ef89010258588c48ecabd1c0da739ce3cb",
+      "modified": false
+    },
+    "graphhopper_config": {
+      "path": "benchmark/p2/graphhopper-bench.yml",
+      "sha256": "6f08dcb13be08405b34995f4379eaa251ca9b06366542383b80f3d2fc6e4ba85",
+      "modified": false
+    },
+    "script": {
+      "path": "benchmark/p2/bench.py",
+      "sha256": "9c894024591d8b983c336f8a92b6b3c7842a1375454ee348eca17b35c335986c",
+      "modified": false
+    },
+    "script_config": {
+      "path": "benchmark/p2/bench-config.json",
+      "sha256": "c6884feb2a86df8f41a386c1bf38047fbadaca21865ff98bc746c808d502008b",
+      "modified": false
+    }
+  },
+  "routes_count": 50,
+  "checkout": {
+    "head": "6b4e0b604ebd6f8712722c23fe585b2bc246b5de",
+    "branch": "p2-benchmark"
+  },
+  "refs": [
+    {
+      "key": "A",
+      "ref": "v0-baseline",
+      "label": "v0-baseline",
+      "commit": "c485d5802f661fc20d4a1a36e71ba8d153b0ece9",
+      "subject": "Merge pull request #21 from DYing04/p2-routes",
+      "jar": "/var/folders/53/9gcb85kn5wz37h2qctb2k9640000gn/T/gh-p2-bench-fp_exa_9/jars/A.jar",
+      "build_s": 15.602812375000212,
+      "jar_sha256": "5b20d40ccb0c812d040a7a0cf03d2d9cea14f4bdc32f7891912daebd2a0df3c5"
+    },
+    {
+      "key": "B",
+      "ref": "v1-modernised",
+      "label": "v1-modernised",
+      "commit": "c55ab7cabb827319ad689036416e61f69d2a99a0",
+      "subject": "Merge pull request #22 from DYing04/p7-deployment",
+      "jar": "/var/folders/53/9gcb85kn5wz37h2qctb2k9640000gn/T/gh-p2-bench-fp_exa_9/jars/B.jar",
+      "build_s": 14.416523166990373,
+      "jar_sha256": "2e058e529d6a3cc46632b5791518211a78251a60de48774c1c33af360886882b"
+    }
+  ],
+  "maven_version": "Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)\nMaven home: /opt/homebrew/Cellar/maven/3.10.0/libexec\nJava version: 25.0.5, vendor: Eclipse Adoptium, runtime: /Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home\nDefault locale: en_MY, platform encoding: UTF-8, time zone: Asia/Kuala_Lumpur\nOS name: \"mac os x\", version: \"26.6.2\", arch: \"aarch64\", family: \"mac\"",
+  "order": [
+    "A1",
+    "B1",
+    "A2",
+    "B2",
+    "A3",
+    "B3"
+  ],
+  "finished": "2027-01-02T01:21:46+08:00",
+  "runs": [
+    {
+      "run": 1,
+      "label": "v0-baseline",
+      "ref": "v0-baseline",
+      "commit": "c485d5802f66",
+      "import_s": 1.8935765420028474,
+      "import_peak_rss_mb": 442.046875,
+      "server_rss_mb": 891.765625,
+      "server_heap_live_mb": 44.0859375,
+      "requests": 5000,
+      "request_errors": 0,
+      "route_differences": 0,
+      "ch_check": "ok",
+      "examples": [],
+      "rps": 1517.2865787452233,
+      "client_cpu_pct": 32.279907814025734,
+      "p50_ms_ch": 1.8363960116403177,
+      "p50_ms_flex": 2.6836039905902,
+      "status": "ok",
+      "flags": "",
+      "notes": ""
+    },
+    {
+      "run": 1,
+      "label": "v1-modernised",
+      "ref": "v1-modernised",
+      "commit": "c55ab7cabb82",
+      "import_s": 1.9198058750189375,
+      "import_peak_rss_mb": 444.5,
+      "server_rss_mb": 870.484375,
+      "server_heap_live_mb": 44.158203125,
+      "requests": 5000,
+      "request_errors": 0,
+      "route_differences": 0,
+      "ch_check": "ok",
+      "examples": [],
+      "rps": 1514.1321903411288,
+      "client_cpu_pct": 31.24136202710278,
+      "p50_ms_ch": 1.791354501619935,
+      "p50_ms_flex": 2.6180629938608035,
+      "status": "ok",
+      "flags": "",
+      "notes": ""
+    },
+    {
+      "run": 2,
+      "label": "v0-baseline",
+      "ref": "v0-baseline",
+      "commit": "c485d5802f66",
+      "import_s": 2.122392082994338,
+      "import_peak_rss_mb": 445.625,
+      "server_rss_mb": 864.4375,
+      "server_heap_live_mb": 44.0439453125,
+      "requests": 5000,
+      "request_errors": 0,
+      "route_differences": 0,
+      "ch_check": "ok",
+      "examples": [],
+      "rps": 1225.7080497624988,
+      "client_cpu_pct": 27.756158786871783,
+      "p50_ms_ch": 2.1561249886872247,
+      "p50_ms_flex": 3.187270514899865,
+      "status": "ok",
+      "flags": "",
+      "notes": ""
+    },
+    {
+      "run": 2,
+      "label": "v1-modernised",
+      "ref": "v1-modernised",
+      "commit": "c55ab7cabb82",
+      "import_s": 2.30822174999048,
+      "import_peak_rss_mb": 434.015625,
+      "server_rss_mb": 845.15625,
+      "server_heap_live_mb": 44.06640625,
+      "requests": 5000,
+      "request_errors": 0,
+      "route_differences": 0,
+      "ch_check": "ok",
+      "examples": [],
+      "rps": 1027.3535538389901,
+      "client_cpu_pct": 26.72594519684687,
+      "p50_ms_ch": 2.8252295014681295,
+      "p50_ms_flex": 3.9320209907600656,
+      "status": "ok",
+      "flags": "",
+      "notes": ""
+    },
+    {
+      "run": 3,
+      "label": "v0-baseline",
+      "ref": "v0-baseline",
+      "commit": "c485d5802f66",
+      "import_s": 2.2004470420069993,
+      "import_peak_rss_mb": 437.015625,
+      "server_rss_mb": 879.765625,
+      "server_heap_live_mb": 44.091796875,
+      "requests": 5000,
+      "request_errors": 0,
+      "route_differences": 0,
+      "ch_check": "ok",
+      "examples": [],
+      "rps": 813.9072218899287,
+      "client_cpu_pct": 23.01443128162616,
+      "p50_ms_ch": 3.231437483918853,
+      "p50_ms_flex": 4.607082984875888,
+      "status": "ok",
+      "flags": "",
+      "notes": ""
+    },
+    {
+      "run": 3,
+      "label": "v1-modernised",
+      "ref": "v1-modernised",
+      "commit": "c55ab7cabb82",
+      "import_s": 2.815083291992778,
+      "import_peak_rss_mb": 444.8125,
+      "server_rss_mb": 904.09375,
+      "server_heap_live_mb": 44.0771484375,
+      "requests": 5000,
+      "request_errors": 0,
+      "route_differences": 0,
+      "ch_check": "ok",
+      "examples": [],
+      "rps": 950.3888242629168,
+      "client_cpu_pct": 26.166352210700914,
+      "p50_ms_ch": 2.917583507951349,
+      "p50_ms_flex": 4.186353995464742,
+      "status": "ok",
+      "flags": "",
+      "notes": ""
+    }
+  ]
+}
