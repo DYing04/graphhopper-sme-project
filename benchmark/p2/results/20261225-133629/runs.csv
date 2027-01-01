@@ -1,0 +1,7 @@
+run,label,ref,commit,status,flags,import_s,import_peak_rss_mb,rps,p50_ms_ch,p50_ms_flex,server_rss_mb,server_heap_live_mb,requests,request_errors,route_differences,ch_check,client_cpu_pct,notes
+1,v0-baseline,v0-baseline,c485d5802f66,ok,,1.8380,433.0156,1661.4437,1.6984,2.4266,971.7656,44.1396,5000,0,0,ok,33.5866,
+1,origin/master,origin/master,44faf4dc29d3,ok,,1.8403,435.5312,1680.0812,1.6807,2.4294,966.9219,44.0254,5000,0,0,ok,33.2562,
+2,v0-baseline,v0-baseline,c485d5802f66,ok,,1.8647,442.5938,1667.7015,1.6813,2.4276,958.2188,44.1221,5000,0,0,ok,33.5416,
+2,origin/master,origin/master,44faf4dc29d3,ok,,1.9159,439.4062,1603.9549,1.7281,2.5607,941.6406,44.0186,5000,0,0,ok,32.3474,
+3,v0-baseline,v0-baseline,c485d5802f66,ok,,1.9472,449.0781,1505.9699,1.9309,2.7845,955.3750,44.0352,5000,0,0,ok,31.6968,
+3,origin/master,origin/master,44faf4dc29d3,ok,,1.9176,434.0156,1560.2487,1.8000,2.6730,946.2969,44.1172,5000,0,0,ok,31.0537,

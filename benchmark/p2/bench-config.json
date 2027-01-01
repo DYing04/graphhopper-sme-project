@@ -1,0 +1,30 @@
+{
+  "runs_per_ref": 3,
+
+  "required_java_major": 25,
+  "java_home": "",
+  "jvm_xms": "1g",
+  "jvm_xmx": "1g",
+  "extra_jvm_args": [],
+  "block_network": true,
+
+  "maven_args": ["-B", "-DskipTests", "-pl", "web", "-am", "package"],
+
+  "map": "core/src/test/resources/com/graphhopper/reader/osm/monaco-p2.osm.pbf",
+  "routes": "core/src/test/resources/com/graphhopper/routing/known-good-routes.json",
+  "srtm_tile": "core/files/N43E007.hgt.zip",
+  "graphhopper_config": "benchmark/p2/graphhopper-bench.yml",
+  "ch_profiles": ["car", "car_tc", "bike", "foot"],
+
+  "warmup_passes": 20,
+  "measured_passes": 100,
+  "client_threads": 4,
+
+  "distance_tolerance_m": 0.001,
+  "weight_tolerance": 0.001,
+
+  "import_timeout_s": 900,
+  "server_start_timeout_s": 300,
+  "request_timeout_s": 60,
+  "keep_graphs": false
+}
